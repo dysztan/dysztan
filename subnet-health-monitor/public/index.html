@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subnet Health &amp; Anomaly Monitor — Bittensor</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0b0e14;color:#e6e6e6;margin:0;padding:24px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#8b93a7;font-size:13px;margin-bottom:16px}
+input{background:#141a26;border:1px solid #26304a;color:#e6e6e6;padding:8px 12px;border-radius:8px;width:280px}
+button{background:#1d4ed8;color:#fff;border:0;padding:8px 14px;border-radius:8px;cursor:pointer}
+table{border-collapse:collapse;width:100%;margin-top:14px;font-size:13px}
+th,td{padding:7px 10px;border-bottom:1px solid #1c2436;text-align:right}
+th{color:#8b93a7;cursor:pointer;user-select:none}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+.badge{padding:2px 8px;border-radius:99px;font-weight:600}
+.good{background:#14532d}.mid{background:#713f12}.bad{background:#7f1d1d}
+.anom{background:#141a26;border:1px solid #26304a;border-radius:10px;padding:12px 16px;margin:14px 0}
+.anom li{margin:4px 0;font-size:13px}.high{color:#f87171}.medium{color:#fbbf24}.low{color:#93c5fd}
+</style></head><body>
+<h1>Subnet Health &amp; Anomaly Monitor</h1>
+<div class="sub" id="meta">loading…</div>
+<input id="q" placeholder="Search subnet name or netuid…">
+<button id="refresh">↻ Refresh from chain</button>
+<div class="anom"><b>Anomalies</b><ul id="anoms"></ul></div>
+<div class="anom"><b>Validators (top subnets, live weights/trust)</b><ul id="vals"></ul></div>
+<table><thead><tr>
+<th data-k="netuid">SN</th><th data-k="name">Name</th><th data-k="health">Health</th>
+<th data-k="taoInPool">Pool (TAO)</th><th data-k="spotPriceTao">Alpha price (TAO)</th>
+<th data-k="neurons">Neurons</th><th data-k="tempo">Tempo</th>
+<th data-k="taoInEmissionPerBlock">TAO emission/block</th><th data-k="volumeTao">Volume (TAO)</th>
+</tr></thead><tbody id="rows"></tbody></table>
+<script>
+let data=[],sortK='taoInPool',dir=-1;
+const fmt=(n,d=0)=>n.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+async function load(){
+  const s=await (await fetch('/api/snapshot')).json(); data=s.subnets;
+  document.getElementById('meta').textContent=
+    `Block ${fmt(s.block)} · ${s.subnets.length} subnets · fetched ${s.fetchedAt} · source: public Finney RPC (no API key)`;
+  document.getElementById('anoms').innerHTML=s.anomalies.slice(0,15).map(a=>
+    `<li><span class="${a.severity}">[${a.severity}]</span> SN${a.netuid} ${a.name||''} — ${a.kind}: ${a.detail}</li>`).join('')||'<li>none</li>';
+  document.getElementById('vals').innerHTML=(s.validators?.subnets||[]).slice(0,10).map(v=>
+    `<li>SN${v.netuid} ${v.name||''} — ${v.validatorCount} validators, ${v.withWeights} with weights, avg trust ${v.avgTrust}, stale ${v.staleCount}, never-updated ${v.neverUpdatedCount??0}</li>`).join('')||'<li>none</li>';
+  render();
+}
+function render(){
+  const q=document.getElementById('q').value.toLowerCase();
+  const rows=data.filter(s=>!q||String(s.netuid)===q||(s.name||'').toLowerCase().includes(q))
+    .sort((a,b)=>{const va=sortK==='health'?a.health.score:a[sortK],vb=sortK==='health'?b.health.score:b[sortK];
+      return (typeof va==='string'?va.localeCompare(vb||''):va-vb)*dir;});
+  document.getElementById('rows').innerHTML=rows.map(s=>`<tr>
+    <td>${s.netuid}</td><td>${s.name||'<i>unnamed</i>'}</td>
+    <td><span class="badge ${s.health.score>=80?'good':s.health.score>=55?'mid':'bad'}" title="${s.health.reasons.join('; ')||'no deductions'}">${s.health.score}</span></td>
+    <td>${fmt(s.taoInPool)}</td><td>${fmt(s.spotPriceTao,4)}</td><td>${s.neurons}</td><td>${s.tempo}</td>
+    <td>${fmt(s.taoInEmissionPerBlock,4)}</td><td>${fmt(s.volumeTao)}</td></tr>`).join('');
+}
+document.getElementById('q').oninput=render;
+document.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;dir=sortK===k?-dir:-1;sortK=k;render();});
+document.getElementById('refresh').onclick=async e=>{e.target.textContent='ingesting…';
+  await fetch('/api/refresh',{method:'POST'});e.target.textContent='↻ Refresh from chain';load();};
+load();
+</script></body></html>

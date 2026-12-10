@@ -1,0 +1,19 @@
+{
+  "name": "subnet-health-monitor",
+  "version": "1.0.0",
+  "description": "Bittensor Subnet Health & Anomaly Monitor \u2014 Track 2 Developer Tools",
+  "main": "index.js",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "ingest": "node src/ingest.mjs",
+    "test": "node --test",
+    "demo": "node src/build-demo.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@polkadot/api": "^17.0.2"
+  },
+  "type": "module"
+}

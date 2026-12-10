@@ -44,6 +44,7 @@ npm install
 npm run ingest   # fetch live snapshot → data/snapshot.json
 npm start        # dashboard at http://localhost:4173
 npm test         # detector unit tests (node:test)
+npm run demo     # build self-contained static demo → demo/index.html
 ```
 
 ## Architecture
@@ -67,5 +68,5 @@ mode subnet operators need before trusting an alert.
 
 1. ~~Per-validator weights/trust, snapshot history, alert delivery~~ (done 10 Dec 2026, live-verified).
 2. Sustained weight-copy detection over history (identical vectors across epochs).
-3. Daily structured report + public hosted demo.
-4. Demo video + pitch deck.
+3. ~~Public hosted demo (static snapshot) + pitch draft~~ (done 10 Dec 2026; permanent host pending GitHub Pages/Vercel activation).
+4. Daily structured report, demo video + final pitch deck.
