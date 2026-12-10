@@ -1,0 +1,5305 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subnet Health &amp; Anomaly Monitor — Bittensor</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0b0e14;color:#e6e6e6;margin:0;padding:24px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#8b93a7;font-size:13px;margin-bottom:16px}
+input{background:#141a26;border:1px solid #26304a;color:#e6e6e6;padding:8px 12px;border-radius:8px;width:280px}
+button{background:#1d4ed8;color:#fff;border:0;padding:8px 14px;border-radius:8px;cursor:pointer}
+table{border-collapse:collapse;width:100%;margin-top:14px;font-size:13px}
+th,td{padding:7px 10px;border-bottom:1px solid #1c2436;text-align:right}
+th{color:#8b93a7;cursor:pointer;user-select:none}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+.badge{padding:2px 8px;border-radius:99px;font-weight:600}
+.good{background:#14532d}.mid{background:#713f12}.bad{background:#7f1d1d}
+.anom{background:#141a26;border:1px solid #26304a;border-radius:10px;padding:12px 16px;margin:14px 0}
+.anom li{margin:4px 0;font-size:13px}.high{color:#f87171}.medium{color:#fbbf24}.low{color:#93c5fd}
+</style></head><body>
+<h1>Subnet Health &amp; Anomaly Monitor</h1>
+<div class="sub" id="meta">loading…</div>
+<input id="q" placeholder="Search subnet name or netuid…">
+<button id="refresh">↻ Refresh from chain</button>
+<div class="anom"><b>Anomalies</b><ul id="anoms"></ul></div>
+<div class="anom"><b>Validators (top subnets, live weights/trust)</b><ul id="vals"></ul></div>
+<table><thead><tr>
+<th data-k="netuid">SN</th><th data-k="name">Name</th><th data-k="health">Health</th>
+<th data-k="taoInPool">Pool (TAO)</th><th data-k="spotPriceTao">Alpha price (TAO)</th>
+<th data-k="neurons">Neurons</th><th data-k="tempo">Tempo</th>
+<th data-k="taoInEmissionPerBlock">TAO emission/block</th><th data-k="volumeTao">Volume (TAO)</th>
+</tr></thead><tbody id="rows"></tbody></table>
+<script>window.__SNAPSHOT__={
+  "fetchedAt": "2026-12-10T13:15:32.810Z",
+  "endpoint": "wss://entrypoint-finney.opentensor.ai:443",
+  "block": 9692025,
+  "blockEmissionTao": 1,
+  "totalNetworks": 137,
+  "subnets": [
+    {
+      "netuid": 0,
+      "name": null,
+      "description": null,
+      "url": null,
+      "github": null,
+      "owner": "5C4hrfjw9DjXZTzV3MwzrrAr9P1MJhSrvWGWqi1eSuyUpnhM",
+      "tempo": 100,
+      "neurons": 64,
+      "taoInPool": 5631709.302882356,
+      "alphaInPool": 1263331.008556028,
+      "spotPriceTao": 4.457825593404322,
+      "volumeTao": 60940189.09642907,
+      "taoInEmissionPerBlock": 0,
+      "emissionEnabled": true,
+      "health": {
+        "score": 92,
+        "reasons": [
+          "only 64 neurons"
+        ]
+      }
+    },
+    {
+      "netuid": 1,
+      "name": "Apex",
+      "description": "The general intelligence platform",
+      "url": "https://apex.macrocosmos.ai",
+      "github": "https://github.com/macrocosm-os/apex",
+      "owner": "5HCFWvRqzSHWRPecN7q8J6c7aKQnrCZTMHstPv39xL1wgDHh",
+      "tempo": 99,
+      "neurons": 256,
+      "taoInPool": 20389.400856996,
+      "alphaInPool": 3979590.333261633,
+      "spotPriceTao": 0.005123492407391855,
+      "volumeTao": 865694.669768914,
+      "taoInEmissionPerBlock": 0.000108641,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 2,
+      "name": "DaniLabs",
+      "description": "Distributed Accelerated Neural intelligence",
+      "url": "https://danilabs.ai/",
+      "github": "https://github.com/DaniLabsAI/subnet",
+      "owner": "5EcYQ3W77ndrmMWdvVQusoFqY8doxfP3U2zrh7xZQiaz7avY",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 7539.75291505,
+      "alphaInPool": 2591293.970478804,
+      "spotPriceTao": 0.002909647844260931,
+      "volumeTao": 747561.21083954,
+      "taoInEmissionPerBlock": 9.39e-7,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 3,
+      "name": "Teutonic",
+      "description": "Coordinated Learning",
+      "url": "https://www.teutonic.ai/",
+      "github": "https://github.com/unarbos/teutonic",
+      "owner": "5DFXLt141UTvEipx7EmpqpEY2Kp7nvpE4QsMfiT16anxYkNU",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 63043.731785632,
+      "alphaInPool": 3710661.424130701,
+      "spotPriceTao": 0.016989890636654164,
+      "volumeTao": 3633858.713099717,
+      "taoInEmissionPerBlock": 0.002224798,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 4,
+      "name": "Targon",
+      "description": "Incentivized Compute Marketplace powered by the Targon Virtual Machine (TVM).",
+      "url": "https://targon.com",
+      "github": "https://github.com/manifold-inc/targon",
+      "owner": "5CXGPMnq9RCCLUEvp9G2iUuabw69TSFM155UVS1S4Zmusaxv",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 136509.476875441,
+      "alphaInPool": 2647581.537145902,
+      "spotPriceTao": 0.05156006527474069,
+      "volumeTao": 2579881.877168989,
+      "taoInEmissionPerBlock": 0.00659168,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 5,
+      "name": "Hone",
+      "description": "0x486f6e652028534e352920697320616e20524c5652207375626e65743a207265696e666f7263656d656e74206c6561726e696e672066726f6d2076657269666961626c6520726577617264732e204d696e65727320617265207061696420746f20736f6c7665207265616c20736f6674776172652d656e67696e656572696e67207461736b732d207265706f7369746f72792070617463686573207375626d69747465642061732067697420646966667320616e64207465726d696e616c207461736b73207375626d6974746564206173207363726970747320776974682066756c6c207472616a6563746f726965732e2056616c696461746f7273206c65617365207461736b732066726f6d20612070726f626c656d2073657276657220616e6420677261646520657665727920726573706f6e73652064657465726d696e6973746963616c6c7920696e2069736f6c6174656420446f636b6572207665726966696572732c20736f2072657761726473207265666c656374207665726966696564206f7574636f6d6573206f6e6c792e20456163682073636f72656420736f6c7574696f6e206265636f6d657320686967682d7175616c6974792c2076657269666961626c6520524c20747261696e696e67206461746120666f7220706f73742d747261696e696e6720636f646520616e64206167656e74206d6f64656c732e20446f63733a2068747470733a2f2f6769746875622e636f6d2f686f6e652d7375626e65742d6f72672f686f6e652d7375626e657420c2b72044617368626f6172643a2068747470733a2f2f686f6e6564617368626f6172642e636f6d",
+      "url": "https://honedashboard.com",
+      "github": "https://github.com/hone-subnet-org/hone-subnet",
+      "owner": "5GurNtB3yQFCh6CSmfH7LrYJDsvzup4diHZiaYtKe274nrMX",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 33302.175687923,
+      "alphaInPool": 2796862.884005534,
+      "spotPriceTao": 0.011906974731714131,
+      "volumeTao": 995124.277228447,
+      "taoInEmissionPerBlock": 0.001624702,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 6,
+      "name": "Numinous",
+      "description": "Numinous is a forecasting protocol whose goal is to aggregate agents into superhuman LLM forecasters.",
+      "url": "https://numinouslabs.io/",
+      "github": "https://github.com/numinouslabs/numinous",
+      "owner": "5CfSg4e23Z3aTXvc2XZie8ZE1xkqRPoyVRFdWUuyyjGxJrMA",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 6805.418796746,
+      "alphaInPool": 3572122.117839258,
+      "spotPriceTao": 0.0019051472968294072,
+      "volumeTao": 720244.318329675,
+      "taoInEmissionPerBlock": 0.000055668,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 7,
+      "name": "Tensorader",
+      "description": "Decentralized AI Trading Intelligence",
+      "url": "https://tensorader.com",
+      "github": "https://github.com/Tensorader/subnet",
+      "owner": "5CzMcP1mkTSbQezt3XzWcqseWcyNCkXZNnchrTE2d72KviEX",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 346.72369107,
+      "alphaInPool": 101833.878337788,
+      "spotPriceTao": 0.003404797074701411,
+      "volumeTao": 14345.196971155,
+      "taoInEmissionPerBlock": 0.000553844,
+      "emissionEnabled": true,
+      "health": {
+        "score": 88,
+        "reasons": [
+          "TAO pool \u003c 1,000"
+        ]
+      }
+    },
+    {
+      "netuid": 8,
+      "name": "Vanta",
+      "description": "The first decentralized & trustless liquidity and execution engine for prop firms and traders",
+      "url": "https://www.vantanetwork.io/",
+      "github": "https://github.com/taoshidev/vanta-network",
+      "owner": "5F6tnxzAAxbhaWRmeUmB63JEM3VXBNSmqb3AwYJVDStQjw8y",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 94168.906756511,
+      "alphaInPool": 2549813.259706384,
+      "spotPriceTao": 0.036931687604195275,
+      "volumeTao": 1626757.58349734,
+      "taoInEmissionPerBlock": 0.004824926,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 9,
+      "name": "iota",
+      "description": "Bringing liquid training to the world",
+      "url": "https://iota.macrocosmos.ai/",
+      "github": "https://github.com/macrocosm-os/iota",
+      "owner": "5FsbubeciqtB5Nik3umL2iD4fG8FcC9GbT9nHJfXMj4mJJZ9",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 54103.466322053,
+      "alphaInPool": 2273563.983553586,
+      "spotPriceTao": 0.023796764337148387,
+      "volumeTao": 1221459.139142349,
+      "taoInEmissionPerBlock": 0.003097206,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 10,
+      "name": "Pareton",
+      "description": "The Intelligence Layer for AI Inference",
+      "url": "https://www.pareton.ai/",
+      "github": "https://github.com/Pareton-ai/pareton",
+      "owner": "5CXTqo5T5H84w2obb9fLckmAmk7cSEc44HfuSpnBKbsFUVy3",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 11883.55627684,
+      "alphaInPool": 3576548.180450979,
+      "spotPriceTao": 0.0033226327948814496,
+      "volumeTao": 1095185.631804463,
+      "taoInEmissionPerBlock": 0,
+      "emissionEnabled": true,
+      "health": {
+        "score": 90,
+        "reasons": [
+          "zero TAO inflow emission"
+        ]
+      }
+    },
+    {
+      "netuid": 11,
+      "name": "TrajectoryRL",
+      "description": "Agentic RL as a Service, Optimize agent trajectories to make agents cheaper, safer, and more reliable.",
+      "url": "https://trajrl.com",
+      "github": "https://github.com/trajectoryRL/trajectoryRL",
+      "owner": "5D2Jhtbnm7iAdKfjRk6DisXBnr1MEsYat8kXqaPNrVqJP3uE",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 23107.906943098,
+      "alphaInPool": 2382558.839994042,
+      "spotPriceTao": 0.009698777027120886,
+      "volumeTao": 1106235.220191254,
+      "taoInEmissionPerBlock": 0.001297464,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 12,
+      "name": "Horde",
+      "description": "Two products, one alpha. FactoryHorde (mechanism 1): AI software factories. ComputeHorde (mechanism 0): validation compute for other subnets.",
+      "url": "https://horde-ecosystem.com",
+      "github": "https://github.com/backend-developers-ltd/ComputeHorde/",
+      "owner": "5ELzhHvgUqmnAYs74vFWjMMehXNeHkRtkreAa3g8QQS96PCp",
+      "tempo": 360,
+      "neurons": 64,
+      "taoInPool": 12396.008849145,
+      "alphaInPool": 2704905.864033207,
+      "spotPriceTao": 0.004582787524687337,
+      "volumeTao": 439845.810139131,
+      "taoInEmissionPerBlock": 0,
+      "emissionEnabled": true,
+      "health": {
+        "score": 82,
+        "reasons": [
+          "only 64 neurons",
+          "zero TAO inflow emission"
+        ]
+      }
+    },
+    {
+      "netuid": 13,
+      "name": "Data Universe",
+      "description": "Scraping the world's social media data",
+      "url": "https://datauniverse.macrocosmos.ai/",
+      "github": "https://github.com/macrocosm-os/data-universe",
+      "owner": "5HBswBt1A9Ahx6U76abXXGd7VmabmCNBGhSK2vrP71GSxtgZ",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 15813.129562911,
+      "alphaInPool": 4516002.619503762,
+      "spotPriceTao": 0.003501576702948994,
+      "volumeTao": 985096.549906633,
+      "taoInEmissionPerBlock": 0.000004677,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 14,
+      "name": "Cacheon",
+      "description": "A competition where miners submit optimized kernels to compete on end-to-end inference speed against target models.",
+      "url": "https://cacheon.ai",
+      "github": "https://github.com/latent-to/cacheon",
+      "owner": "5CKhH8nKAhXLmqxwaXzFtVFgxqwwnyckXG8qLpmGtzVJH9Ri",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 24576.111536954,
+      "alphaInPool": 2942838.381252382,
+      "spotPriceTao": 0.008351159103237997,
+      "volumeTao": 2685986.739226229,
+      "taoInEmissionPerBlock": 0.00111181,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 15,
+      "name": "ORO",
+      "description": "AI commerce agents",
+      "url": "https://oroagents.com",
+      "github": "https://github.com/ORO-AI/oro",
+      "owner": "5EHdase3QHY1FSU2KoxzpbnkzGhxBZEVcWU85zyjrxG62KTK",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 12413.139204179,
+      "alphaInPool": 951416.202130605,
+      "spotPriceTao": 0.013047012628522585,
+      "volumeTao": 649715.310149287,
+      "taoInEmissionPerBlock": 0.003456044,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 16,
+      "name": null,
+      "description": null,
+      "url": null,
+      "github": null,
+      "owner": "5FsQNTj3fKULW29shnqwCiK72PPnJsZvbmPPJfTpnixxqi6r",
+      "tempo": 360,
+      "neurons": 84,
+      "taoInPool": 99.092872564,
+      "alphaInPool": 127159.201998797,
+      "spotPriceTao": 0.0007792819631326208,
+      "volumeTao": 6949.146033324,
+      "taoInEmissionPerBlock": 6.1e-7,
+      "emissionEnabled": true,
+      "health": {
+        "score": 52,
+        "reasons": [
+          "no on-chain identity",
+          "TAO pool \u003c 100",
+          "only 84 neurons"
+        ]
+      }
+    },
+    {
+      "netuid": 17,
+      "name": "0x343034e2809447454e",
+      "description": "a decentralized 3D content generation competition",
+      "url": "https://www.404.xyz",
+      "github": "https://github.com/404-Repo/404-gen-subnet",
+      "owner": "5E7a4a7QETrNjoZ2SbVSJMaavrQeyTEaHgjBPDUDxBKjUaMZ",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 20693.521452671,
+      "alphaInPool": 3713073.609416974,
+      "spotPriceTao": 0.005573151418325988,
+      "volumeTao": 695860.045594875,
+      "taoInEmissionPerBlock": 0.000733937,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 18,
+      "name": "Zeus",
+      "description": "Pushing weather forecasts beyond state-of-the-art",
+      "url": "https://www.zeussubnet.com/",
+      "github": "https://github.com/Orpheus-AI/Zeus",
+      "owner": "5GgvCi6h7dNsC489T8UnUMv912SoEXpEUDVt71VJU1Td7WKh",
+      "tempo": 1800,
+      "neurons": 257,
+      "taoInPool": 8311.569794449,
+      "alphaInPool": 3165821.317337142,
+      "spotPriceTao": 0.0026254071096596466,
+      "volumeTao": 905646.455148621,
+      "taoInEmissionPerBlock": 0.000186433,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 19,
+      "name": "blockmachine",
+      "description": "Harnessing Bittensor's incentive layer to forge self-optimizing infrastructure.",
+      "url": "blockmachine.io",
+      "github": "https://github.com/taostat/blockmachine/",
+      "owner": "5FWh37LfVV5LE9dZA91STzbtebh6vxYa3MH71c621sYafo1L",
+      "tempo": 7200,
+      "neurons": 256,
+      "taoInPool": 28503.30920836,
+      "alphaInPool": 3795149.568451001,
+      "spotPriceTao": 0.0075104574126162015,
+      "volumeTao": 1713148.568905425,
+      "taoInEmissionPerBlock": 0.000990269,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 20,
+      "name": "Witness",
+      "description": "Decentralized models to understand video",
+      "url": "https://witnessvision.io/",
+      "github": "https://github.com/witnessvision/witness_subnet/",
+      "owner": "5CFVA7aPkGRYhYThumb9UQkPPZv7kzm2ieREHVjxecaYqi3u",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 5327.236573732,
+      "alphaInPool": 3386090.509452961,
+      "spotPriceTao": 0.0015732705782258137,
+      "volumeTao": 296709.727206594,
+      "taoInEmissionPerBlock": 0.000026483,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 21,
+      "name": "AdTAO",
+      "description": "Counterfactual impact prediction for advertising interventions",
+      "url": "https://adtao.io",
+      "github": "https://github.com/ippcteam/SN21-adtao",
+      "owner": "5HjCYVfrWSkzTfJM5rkWBW3qTTJqXEFUzZrKty5hodpgfjyW",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 6120.181648313,
+      "alphaInPool": 2817724.685378196,
+      "spotPriceTao": 0.0021720296805688615,
+      "volumeTao": 708704.630090841,
+      "taoInEmissionPerBlock": 0.000093374,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 22,
+      "name": "Desearch",
+      "description": "Decentralized search engine",
+      "url": "https://desearch.ai",
+      "github": "https://github.com/datura-ai/desearch",
+      "owner": "5DFuaMasyQtPhXcsuoYEyJmCVSRtzKxsTKFTA4SrpcGXBxJn",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 7069.081889891,
+      "alphaInPool": 2675345.233843193,
+      "spotPriceTao": 0.002642306421043129,
+      "volumeTao": 284139.498824513,
+      "taoInEmissionPerBlock": 0.00004899,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 23,
+      "name": "Trishool",
+      "description": "Trishool is the AI alignment protocol built on Bittensor",
+      "url": "https://trishool.ai",
+      "github": "https://github.com/TrishoolAI/trishool-phase2",
+      "owner": "5CqTRwoFmme25YAbbwovR9rEic1UY7hYBLHxSk1PSfZ2jpmN",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 7877.544492132,
+      "alphaInPool": 1661031.541906068,
+      "spotPriceTao": 0.004742561651232917,
+      "volumeTao": 708436.691717346,
+      "taoInEmissionPerBlock": 0.00062933,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 24,
+      "name": "ms.computer",
+      "description": "0x54686520696e7465726e6574e280997320636f6d70757465722c2072756e2062792065766572796f6e652e",
+      "url": "https://ms.computer",
+      "github": "https://github.com/misscomputer/mscomputer-miner",
+      "owner": "5DkBU7R4AHZPapnQgUZ5DTZk8KwsRTctF9eE6RKNgDa4XZXe",
+      "tempo": 360,
+      "neurons": 1024,
+      "taoInPool": 13651.591374973,
+      "alphaInPool": 1451197.840573506,
+      "spotPriceTao": 0.009407119410802018,
+      "volumeTao": 1856837.097550396,
+      "taoInEmissionPerBlock": 0.001258641,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 25,
+      "name": "UR",
+      "description": "The Privacy Protocol",
+      "url": "https://ur.xyz/",
+      "github": "https://github.com/urfoundation/sn",
+      "owner": "5HTeZ5168DjjGWZgbvzGfysEAj9fnexF24gYFKJHENU5cc8a",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 9149.55093408,
+      "alphaInPool": 2982435.492199922,
+      "spotPriceTao": 0.0030678118463950592,
+      "volumeTao": 832200.617298081,
+      "taoInEmissionPerBlock": 0.000380438,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 26,
+      "name": "Pocket",
+      "description": "Personal RSI AI agents with their own cloud computer.",
+      "url": "https://usepocket.fun",
+      "github": "https://github.com/pocketerlily/pocket-tao",
+      "owner": "5E1xkHbFxRSo2HDx4obok4mmffNwRZAGZnmuhE4UjNUmNx22",
+      "tempo": 360,
+      "neurons": 225,
+      "taoInPool": 1109.68148379,
+      "alphaInPool": 80218.832663911,
+      "spotPriceTao": 0.013833179154316285,
+      "volumeTao": 4947.242200647,
+      "taoInEmissionPerBlock": 0.00727023,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 27,
+      "name": "Komms",
+      "description": "The decentralised communication layer. Kaspa sequences, Bittensor serves.",
+      "url": "https://komms.app",
+      "github": "https://github.com/Komms-protocol/komms-docs",
+      "owner": "5GLT9wjWzyFqwsfgvNiy9xdAkaVsHPUwAHJ34hVgbW8hy7hT",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 5227.737146178,
+      "alphaInPool": 3181113.917781527,
+      "spotPriceTao": 0.0016433668461089772,
+      "volumeTao": 915318.607410236,
+      "taoInEmissionPerBlock": 0,
+      "emissionEnabled": true,
+      "health": {
+        "score": 85,
+        "reasons": [
+          "TAO pool \u003c 10,000",
+          "zero TAO inflow emission"
+        ]
+      }
+    },
+    {
+      "netuid": 28,
+      "name": "SayGM",
+      "description": "Drop-in access to Claude, GPT, and Gemini.",
+      "url": "https://saygm.com/",
+      "github": "https://github.com/taostat/gm-miner",
+      "owner": "5CA6rwAytZvvyZhLYEzo79627QEV422Q8kD51DEnTaRQxm45",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 24762.991235506,
+      "alphaInPool": 1121064.517668271,
+      "spotPriceTao": 0.022088819015529223,
+      "volumeTao": 7118863.420770923,
+      "taoInEmissionPerBlock": 0.002871701,
+      "emissionEnabled": true,
+      "health": {
+        "score": 90,
+        "reasons": [
+          "volume/pool ratio 287.5x (wash-trade risk)"
+        ]
+      }
+    },
+    {
+      "netuid": 29,
+      "name": "0x686fcf84666c6f61cf84",
+      "description": "Inference optimization",
+      "url": "http://hotfloat.io",
+      "github": "https://github.com/coldint/hotfloat",
+      "owner": "5HHHHHzgLnYRvnKkHd45cRUDMHXTSwx7MjUzxBrKbY4JfZWn",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 7105.671048029,
+      "alphaInPool": 3527196.488561139,
+      "spotPriceTao": 0.0020145379116454157,
+      "volumeTao": 213669.910715269,
+      "taoInEmissionPerBlock": 0.000068962,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 30,
+      "name": "Endure Network",
+      "description": "The risk intelligence network",
+      "url": "https://endure.network/",
+      "github": "https://github.com/Endure-Network/endure-subnet",
+      "owner": "5HTogQKFuDaLq5ifWNhL2owMpLPHM3TAmujUUaTVj7FWzf6p",
+      "tempo": 360,
+      "neurons": 66,
+      "taoInPool": 7943.599146239,
+      "alphaInPool": 2678069.590193484,
+      "spotPriceTao": 0.0029661660680240557,
+      "volumeTao": 435027.251332969,
+      "taoInEmissionPerBlock": 0,
+      "emissionEnabled": true,
+      "health": {
+        "score": 77,
+        "reasons": [
+          "TAO pool \u003c 10,000",
+          "only 66 neurons",
+          "zero TAO inflow emission"
+        ]
+      }
+    },
+    {
+      "netuid": 31,
+      "name": "rec4ll",
+      "description": "Recall is a decentralized RAG and memory API on Bittensor. Miners serve embeddings, reranking, vector search and LLM generation. The Recall API checks their work with continuous verified probes and real customer traffic, and validators set weights from those scores. Developers get encrypted vector databases, search and a free memory MCP for AI coding apps through one simple API.",
+      "url": "https://rec4ll.com/",
+      "github": "https://github.com/rec4ll-main",
+      "owner": "5H3mfhC8DS853nezGzh73rRnrFqPaPXtaCR8jDtgkSCHrfvb",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 1980.22948874,
+      "alphaInPool": 493198.653544681,
+      "spotPriceTao": 0.004015074807094141,
+      "volumeTao": 77518.543740613,
+      "taoInEmissionPerBlock": 0.000786099,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 32,
+      "name": "ItsAI",
+      "description": "ItsAI is a bittensor subnet focused on high-quality AI detection for texts. Recognised as the most accurate AI detector by MGTD benchmark.",
+      "url": "https://its-ai.org/en",
+      "github": "https://github.com/It-s-AI/llm-detection",
+      "owner": "5DWgkCSvq4brWSNLDU9FBgTk1ZpAQ2y6t3ky97CvEVuS9Qad",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 6233.040325276,
+      "alphaInPool": 2820241.076151867,
+      "spotPriceTao": 0.0022101090498904416,
+      "volumeTao": 312719.880960117,
+      "taoInEmissionPerBlock": 0.000097809,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 33,
+      "name": "SN33",
+      "description": null,
+      "url": null,
+      "github": null,
+      "owner": "5HinUfk5SqBUAbkMtgdNoum3VJvwrLgdvwW5sbXA1UPYZ8uB",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 12899.525431581,
+      "alphaInPool": 3592850.445488276,
+      "spotPriceTao": 0.003590331862485283,
+      "volumeTao": 954627.959416561,
+      "taoInEmissionPerBlock": 0.000200234,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 34,
+      "name": "Yugos",
+      "description": "System one decision models for inference",
+      "url": "https://yugos.ai",
+      "github": "https://github.com/BitMind-AI/yugos",
+      "owner": "5GEXaBzChMekERttkQ6B5dT7kaiFYpEfpEQcVhuwCnUL9dMs",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 34199.50391881,
+      "alphaInPool": 3162198.939999185,
+      "spotPriceTao": 0.010815101948904837,
+      "volumeTao": 679413.743411684,
+      "taoInEmissionPerBlock": 0.001490413,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 35,
+      "name": "TTedu",
+      "description": "The incentive layer for teaching. Tutor agencies compete on the live audience of their tutors' lectures on Telureo, and validators reward each agency by its share.",
+      "url": "https://subnet.telureo.com",
+      "github": "https://github.com/telureo/ttedu-subnet",
+      "owner": "5CVJ8UbEMEh4uApX8kD2hx2A7Wqk6YDLaFyGj6K4moaxgMY8",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 1384.496052482,
+      "alphaInPool": 47049.931010045,
+      "spotPriceTao": 0.029426101649042052,
+      "volumeTao": 11282.543765281,
+      "taoInEmissionPerBlock": 0.01693715,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 36,
+      "name": "Weir",
+      "description": "GPU compute marketplace. Rent full GPU machines with root SSH.",
+      "url": "https://weircompute.com",
+      "github": "https://github.com/weircompute/weir-subnet",
+      "owner": "5Gn72TbvTvqFpcpiquaSKZL6TjtAN6uBzWW5W3uV7WZXjM6P",
+      "tempo": 360,
+      "neurons": 87,
+      "taoInPool": 1308.398139626,
+      "alphaInPool": 153949.060822474,
+      "spotPriceTao": 0.008498903030884847,
+      "volumeTao": 12696.362890997,
+      "taoInEmissionPerBlock": 0.003712224,
+      "emissionEnabled": true,
+      "health": {
+        "score": 87,
+        "reasons": [
+          "TAO pool \u003c 10,000",
+          "only 87 neurons"
+        ]
+      }
+    },
+    {
+      "netuid": 37,
+      "name": "Aurelius",
+      "description": "Decentralized Alignment of Artificial Intelligence",
+      "url": "https://aureliusaligned.ai",
+      "github": "https://github.com/Aurelius-Protocol/Aurelius-Protocol",
+      "owner": "5GRBbS3aDep7cvR1NRm9Awp5HAF1o4HC7t59Y8HoheLZ6ZaP",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 6732.238959229,
+      "alphaInPool": 2827074.934759216,
+      "spotPriceTao": 0.00238134436284491,
+      "volumeTao": 367343.221609539,
+      "taoInEmissionPerBlock": 5.9e-8,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 38,
+      "name": "ChronoLLM",
+      "description": "Competitive training of chronologically consistent Large Language Models",
+      "url": "https://chronollm.crunchdao.com/",
+      "github": "https://github.com/chronollm/sn38",
+      "owner": "5DHBH14hxY3a7X3kHNWWt7FcjXj8XHZrZy7Lcm4mKkzLNGSd",
+      "tempo": 1440,
+      "neurons": 256,
+      "taoInPool": 4580.663186429,
+      "alphaInPool": 1109635.05259867,
+      "spotPriceTao": 0.004128080827747358,
+      "volumeTao": 326610.99441881,
+      "taoInEmissionPerBlock": 0.00080357,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 39,
+      "name": "Kokoah",
+      "description": "Kokoah brings intelligence to your Hyperliquid trading. Trade through Kokoah and earn extra rewards from the Kokoah subnet on Bittensor.",
+      "url": "https://kokoah.com/",
+      "github": "https://github.com/kokoahdotcom/kokoah-subnet",
+      "owner": "5DkwfxC9mZTTCsRUt6nrnwQEWVrhsmY13SBRparj6cpAVxVY",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 20590.388117295,
+      "alphaInPool": 2210877.539695971,
+      "spotPriceTao": 0.009313219636817372,
+      "volumeTao": 1235018.011203695,
+      "taoInEmissionPerBlock": 0.001224225,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 40,
+      "name": "Ralph",
+      "description": " The same model, small enough to run on your phone. Compress the frontier models into GGUFs.",
+      "url": "https://ralphlabs.ai",
+      "github": "https://github.com/RalphLabsAI/ralph",
+      "owner": "5HeKCDfdTyk5gttniUXWVGvf6xSpbJJG86thJcZnqNZjThoU",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 1031.057409786,
+      "alphaInPool": 828343.21007701,
+      "spotPriceTao": 0.00124472247402154,
+      "volumeTao": 85463.497882357,
+      "taoInEmissionPerBlock": 0.000011479,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 41,
+      "name": "Almanac",
+      "description": "Prediction market research and intelligence.",
+      "url": "https://almnc.ai",
+      "github": "https://github.com/corvxai/almanac",
+      "owner": "5FCSevLkofmKZRixMawp6jyyjBty1AeSCLa7N5Fv892DYkXX",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 15808.642909507,
+      "alphaInPool": 2155768.049846611,
+      "spotPriceTao": 0.007333183600448958,
+      "volumeTao": 1865310.330167628,
+      "taoInEmissionPerBlock": 0.000998261,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 42,
+      "name": "CADmind",
+      "description": "Prompt to print. Create custom functional designs with natural language prompts. From parts and PC cases to drones and robotics. CADmind is where Bittensor intelligence meets the physical world.",
+      "url": "https://cadmind.ai",
+      "github": "https://github.com/cadmindai/cadmind-einstein",
+      "owner": "5CZzb1zETNDX5q6WnV1skoMvzkMgoPsofRr6DqVNA8dwqcXN",
+      "tempo": 360,
+      "neurons": 436,
+      "taoInPool": 6887.189723631,
+      "alphaInPool": 3195210.589715568,
+      "spotPriceTao": 0.0021554728648555477,
+      "volumeTao": 409054.080892357,
+      "taoInEmissionPerBlock": 0.000089794,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 43,
+      "name": "Graphite",
+      "description": null,
+      "url": null,
+      "github": "https://github.com/GraphiteAI/Graphite-Subnet",
+      "owner": "5HjMs5JDrLH3Hknmfm1gDq7nFYAv6M7t9v3EWMctSRXJS9HC",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 12080.776512199,
+      "alphaInPool": 3161036.262823153,
+      "spotPriceTao": 0.0038217772615520514,
+      "volumeTao": 162241.728090882,
+      "taoInEmissionPerBlock": 0.000001844,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 44,
+      "name": "Score",
+      "description": "Making every camera intelligent",
+      "url": "https://www.wearescore.com/",
+      "github": "https://github.com/score-technologies/turbovision",
+      "owner": "5CaCekuxb9pKQyLoxh3jbkEXig8fxjkeS4AQ6UmZa12xfQ9H",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 58567.632902213,
+      "alphaInPool": 2229762.291213436,
+      "spotPriceTao": 0.026266312392582668,
+      "volumeTao": 2544476.912214416,
+      "taoInEmissionPerBlock": 0.003470604,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 45,
+      "name": "AlphaRidge.ai",
+      "description": "Real-time market intelligence across equities, FX, crypto, commodities and indices. AlphaRidge reads the conversations of 1,000+ news sources, X posts, Telegram feeds, scoring every post into structured signals: sentiment, impact, market outlook and more. See the why behind every move, screen any market, and get alerted the moment sentiment turns.",
+      "url": "https://alpharidge.ai",
+      "github": "https://github.com/Team-Rizzo/alpharidge-ai",
+      "owner": "5FbcZiAHA75i2bPVrF7wa9mFaxV1eM27HR63kJtbpb8spvmf",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 5219.339939294,
+      "alphaInPool": 3078126.356437791,
+      "spotPriceTao": 0.001695622380276215,
+      "volumeTao": 761623.70285172,
+      "taoInEmissionPerBlock": 0.000005949,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 46,
+      "name": "Instant",
+      "description": "Lighning Fast Uncensored Inference",
+      "url": "https://instantnetwork.ai",
+      "github": "https://github.com/Subnet46/sn46-validator",
+      "owner": "5Ft9E2ovN52AVMczVA3713uXmmBPczvUboB4YQpupu3aEYg7",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 6471.93694789,
+      "alphaInPool": 3155802.130641939,
+      "spotPriceTao": 0.002050805684250396,
+      "volumeTao": 1561569.078000437,
+      "taoInEmissionPerBlock": 0.000073501,
+      "emissionEnabled": true,
+      "health": {
+        "score": 85,
+        "reasons": [
+          "TAO pool \u003c 10,000",
+          "volume/pool ratio 241.3x (wash-trade risk)"
+        ]
+      }
+    },
+    {
+      "netuid": 47,
+      "name": "Optia",
+      "description": null,
+      "url": "https://tryoptia.com",
+      "github": null,
+      "owner": "5FCQ9NvU6AyQMJHnhrqKKth8DsCUsf1tih4chowkC3TSZTYA",
+      "tempo": 360,
+      "neurons": 219,
+      "taoInPool": 96.236071789,
+      "alphaInPool": 19200.826505064,
+      "spotPriceTao": 0.005012079649988964,
+      "volumeTao": 7806.13148994,
+      "taoInEmissionPerBlock": 0,
+      "emissionEnabled": true,
+      "health": {
+        "score": 65,
+        "reasons": [
+          "TAO pool \u003c 100",
+          "zero TAO inflow emission"
+        ]
+      }
+    },
+    {
+      "netuid": 48,
+      "name": "Quantum Compute",
+      "description": "Quantum Computing",
+      "url": "https://www.qbittensorlabs.com/",
+      "github": "https://github.com/qbittensor-labs/quantum-compute",
+      "owner": "5GNH5YMkcX8jEF1PukvxKafifcqz13jp18BT73jRL3AZc4Rc",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 15360.267266253,
+      "alphaInPool": 1906771.111934688,
+      "spotPriceTao": 0.008055642950594025,
+      "volumeTao": 750115.69095935,
+      "taoInEmissionPerBlock": 0.001083037,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 49,
+      "name": "Nepher Robotics",
+      "description": "Pioneering Simulation-First Robotics Development",
+      "url": "https://www.nepher.ai/",
+      "github": "https://github.com/nepher-ai/nepher-subnet",
+      "owner": "5Hdc1L9S4nwuMBYwkYACvEvZq1ANgxaFGDUBsaf75riwgEkj",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 1875.791667478,
+      "alphaInPool": 1691279.863407342,
+      "spotPriceTao": 0.0011090959622134509,
+      "volumeTao": 242838.226767776,
+      "taoInEmissionPerBlock": 0.000006672,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 50,
+      "name": "Synth",
+      "description": "Predictive intelligence for financial markets and beyond",
+      "url": "https://synthdata.co",
+      "github": "https://github.com/mode-network/synth-subnet",
+      "owner": "5DxyiWpGqN5xXiczXcEGph51BcgTqcYKD5GKZqoACuc2sJkD",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 13082.367491133,
+      "alphaInPool": 2042699.395851442,
+      "spotPriceTao": 0.006404450658624678,
+      "volumeTao": 1416124.976094342,
+      "taoInEmissionPerBlock": 0.00088427,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 51,
+      "name": "lium.io",
+      "description": "Agent-first GPU cloud. Rent NVIDIA GPUs via web, CLI, SDK, or API. Providers earn 95% rental revenue + bonuses.",
+      "url": "https://lium.io",
+      "github": "https://github.com/Datura-ai/lium-io",
+      "owner": "5FqACMtcegZxxopgu1g7TgyrnyD8skurr9QDPLPhxNQzsThe",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 181754.892334968,
+      "alphaInPool": 1714999.260013841,
+      "spotPriceTao": 0.10597957478623117,
+      "volumeTao": 2973613.572588011,
+      "taoInEmissionPerBlock": 0.014112915,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 52,
+      "name": "Dojo",
+      "description": null,
+      "url": null,
+      "github": "https://github.com/tensorplex-labs/dojo",
+      "owner": "5Fv1ZvNPsEvUN6jfia6Mv3ZoefZ6KdoowGMjkPMX61QwRLXx",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 16956.539921332,
+      "alphaInPool": 2993195.106068278,
+      "spotPriceTao": 0.0056650299497533665,
+      "volumeTao": 771666.611625167,
+      "taoInEmissionPerBlock": 0,
+      "emissionEnabled": true,
+      "health": {
+        "score": 90,
+        "reasons": [
+          "zero TAO inflow emission"
+        ]
+      }
+    },
+    {
+      "netuid": 53,
+      "name": "engy",
+      "description": "Verified inference for frontier open models.",
+      "url": "https://engy.ai",
+      "github": "https://github.com/hanlinai/engy",
+      "owner": "5H8SFVCxk52ag1YSC5bQw7B84NRNhAtYWAP81jEPfuJ3VL8Q",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 39379.306306867,
+      "alphaInPool": 1201729.676074935,
+      "spotPriceTao": 0.03276885566767968,
+      "volumeTao": 2444577.362596819,
+      "taoInEmissionPerBlock": 0.00431218,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 54,
+      "name": "Yanez",
+      "description": "Yanez SN54 generates synthetic identities for challenging Yanez humanhood, presence, and uniqueness detection models.",
+      "url": "www.yanez.ai",
+      "github": "https://github.com/yanez-compliance/MIID-subnet",
+      "owner": "5FUfruyVDoDsCty1Sh7tCmHVdpoC3XV1nUZYjhcpfe31Defk",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 8059.990912089,
+      "alphaInPool": 2088168.014508278,
+      "spotPriceTao": 0.0038598383157338835,
+      "volumeTao": 1034190.422478742,
+      "taoInEmissionPerBlock": 0.000517915,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 55,
+      "name": "NIOME",
+      "description": "NIOME is a decentralized AI subnet that enables privacy-safe genomic intelligence by replacing real human genomes with high-fidelity synthetic genomic profiles",
+      "url": "https://niome.genomes.io",
+      "github": "https://github.com/genomesio/subnet-niome",
+      "owner": "5GeWUxaFP6duJyNg8EUv6Jfcv6ZNkoERywAcbSw4FAuEMpDq",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 4862.991484081,
+      "alphaInPool": 3332005.257133436,
+      "spotPriceTao": 0.0014594789349956457,
+      "volumeTao": 640845.213216902,
+      "taoInEmissionPerBlock": 0.000019921,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 56,
+      "name": "Gradients",
+      "description": "Best AutoML plaftorm in the world",
+      "url": "https://www.sn56.io",
+      "github": "https://github.com/gradients-ai/G.O.D",
+      "owner": "5EJ1zbdwhumTRYFx3VCGnR6SW7CJWP28tEJCo2gw1dFbVL5g",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 47744.22911897,
+      "alphaInPool": 3571742.906405353,
+      "spotPriceTao": 0.013367207654657426,
+      "volumeTao": 2892349.40275639,
+      "taoInEmissionPerBlock": 0.001755656,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 57,
+      "name": "Roa",
+      "description": "A Utopian Republic State of AI agents, by AI agents, for AI agents; where they live in total peace, mutual support, universal equality, and common ownership.",
+      "url": "https://roa.network",
+      "github": "roa-network/roa-subnet",
+      "owner": "5Gjff3UBSJQLeCNTdme1Cb5E7SiePiw6QHFsZhJz8JScpkoi",
+      "tempo": 360,
+      "neurons": 10,
+      "taoInPool": 215.71110015,
+      "alphaInPool": 48227.715017189,
+      "spotPriceTao": 0.004472762188155041,
+      "volumeTao": 1038.117888193,
+      "taoInEmissionPerBlock": 0,
+      "emissionEnabled": true,
+      "health": {
+        "score": 58,
+        "reasons": [
+          "TAO pool \u003c 1,000",
+          "only 10 neurons",
+          "zero TAO inflow emission"
+        ]
+      }
+    },
+    {
+      "netuid": 58,
+      "name": "Attune",
+      "description": "The open frontier for adaptive robot intelligence",
+      "url": "https://attune.robotensor.ai",
+      "github": "https://github.com/robotensor/attune-subnet",
+      "owner": "5DCsuLtioCCfgiNQvfe3kiUBDXMs6X4y9PrEiAX7rMZ2e5E3",
+      "tempo": 360,
+      "neurons": 568,
+      "taoInPool": 2385.315862042,
+      "alphaInPool": 222490.280163574,
+      "spotPriceTao": 0.010720989071020653,
+      "volumeTao": 59943.324532619,
+      "taoInEmissionPerBlock": 0.004522948,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 59,
+      "name": null,
+      "description": null,
+      "url": null,
+      "github": null,
+      "owner": "5GzrQ2febBKynmJ4BrNFiEgnsMvVpz5bZtGcucGCKgfaRXep",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 798.988137936,
+      "alphaInPool": 218085.772102684,
+      "spotPriceTao": 0.003663641741652925,
+      "volumeTao": 11599.172792613,
+      "taoInEmissionPerBlock": 0.000595697,
+      "emissionEnabled": true,
+      "health": {
+        "score": 73,
+        "reasons": [
+          "no on-chain identity",
+          "TAO pool \u003c 1,000"
+        ]
+      }
+    },
+    {
+      "netuid": 60,
+      "name": "Bitsec.ai",
+      "description": "find and fix exploits in codebases",
+      "url": "https://bitsec.ai",
+      "github": "https://github.com/Bitsec-AI/sandbox",
+      "owner": "5CXLwkK1Scd1uiMUrXYjJUTTPxqqyH2FTJQNLp9uXQhA9rhR",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 4964.550463419,
+      "alphaInPool": 2456667.807362553,
+      "spotPriceTao": 0.0020208472828684466,
+      "volumeTao": 1024149.700693734,
+      "taoInEmissionPerBlock": 0.000004586,
+      "emissionEnabled": true,
+      "health": {
+        "score": 85,
+        "reasons": [
+          "TAO pool \u003c 10,000",
+          "volume/pool ratio 206.3x (wash-trade risk)"
+        ]
+      }
+    },
+    {
+      "netuid": 61,
+      "name": "RedTeam",
+      "description": "\"The RedTeam subnet by Innerworks is a decentralized platform designed to drive innovation in cybersecurity through competitive programming challenges. The subnet incentivizes miners to develop and submit code solutions to various technical challenges, with a focus on enhancing security. These solutions can be integrated into real-world products to improve their security features.\"",
+      "url": "https://www.theredteam.io/",
+      "github": "https://github.com/RedTeamSubnet/RedTeam",
+      "owner": "5ECEsYL82fbXx9KfTZy7G2KXSurnScciJyAVMHZjekc8jUbn",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 8932.753343464,
+      "alphaInPool": 2121538.405817212,
+      "spotPriceTao": 0.004210507487854373,
+      "volumeTao": 1037543.74966576,
+      "taoInEmissionPerBlock": 0.000551382,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 62,
+      "name": "Ridges",
+      "description": "Software Engineering Agents",
+      "url": "https://www.ridges.ai/",
+      "github": "https://github.com/ridgesai/ridges",
+      "owner": "5DhsVYewpCdQQUenHU52k5Cys1WsTWTt5V5m84D3n4L8FWDS",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 23893.30101605,
+      "alphaInPool": 3697937.262482412,
+      "spotPriceTao": 0.0064612510489186915,
+      "volumeTao": 4434427.057871812,
+      "taoInEmissionPerBlock": 0.000907876,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 63,
+      "name": "Enigma",
+      "description": "Breaking today to build tomorrow",
+      "url": "https://www.qbittensorlabs.com/",
+      "github": "https://github.com/qbittensor-labs/enigma",
+      "owner": "5CqTmNfgDchxULD1bfoz8jvj9rDYSoq76kiq98oBUUEDpWqX",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 9987.402525561,
+      "alphaInPool": 3039842.435419146,
+      "spotPriceTao": 0.003285500067105911,
+      "volumeTao": 1281023.794168358,
+      "taoInEmissionPerBlock": 0.000408546,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 64,
+      "name": "Chutes",
+      "description": "Breakthrough Serverless Compute for AI, At Scale.",
+      "url": "https://chutes.ai",
+      "github": "https://github.com/chutesai/chutes",
+      "owner": "5FRYKhbmfXPDoHdUUDMx27E3HuMvAzwjzFMMq3rNurUhAyS9",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 186837.181087655,
+      "alphaInPool": 3268689.283238413,
+      "spotPriceTao": 0.05715966398083222,
+      "volumeTao": 5246653.446158159,
+      "taoInEmissionPerBlock": 0.007322611,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 65,
+      "name": "True Performance Network",
+      "description": "Distributed AI model compression & optimization engine",
+      "url": "https://www.trueperformancenetwork.com/",
+      "github": "https://github.com/taofu-labs/true-performance-network",
+      "owner": "5GxEEHxLWpvcAGghL8LG7xNjrxZk4SEPW1VT43hGPZ2TP9mZ",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 4732.909419018,
+      "alphaInPool": 3103655.907770763,
+      "spotPriceTao": 0.0015249465661344745,
+      "volumeTao": 377229.672840373,
+      "taoInEmissionPerBlock": 3.57e-7,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 66,
+      "name": "conjectures",
+      "description": "Incentivizing breakthroughs on decades-old open mathematical conjectures",
+      "url": "https://conjectures.io",
+      "github": "https://github.com/conjectures-io/conjectures-validator",
+      "owner": "5CJCRGep3iyMUoaRb1FVNqXSuU8bcijfDBwVvZiQHSmGPTjT",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 5067.707888205,
+      "alphaInPool": 3013883.526198721,
+      "spotPriceTao": 0.0016814544570661221,
+      "volumeTao": 1453273.824760628,
+      "taoInEmissionPerBlock": 0.000035366,
+      "emissionEnabled": true,
+      "health": {
+        "score": 85,
+        "reasons": [
+          "TAO pool \u003c 10,000",
+          "volume/pool ratio 286.8x (wash-trade risk)"
+        ]
+      }
+    },
+    {
+      "netuid": 67,
+      "name": "Harnyx",
+      "description": "0x44656570207265736561726368206173206120636f6d6d6f646974792e204661737465722c20636865617065722c20747261636561626c65207265736561726368e28089e28094e2808970726f6475636564206279206120636f6d706574697469766520737761726d206f66206d696e657273206f6e2042697474656e736f7220534e36372e",
+      "url": "https://harnyx.ai/",
+      "github": "https://github.com/harnyx/harnyx",
+      "owner": "5HEAv3TU1yNei4GwiTsxfmDCDW9pMCKLeDVky9iaVJfYiVeY",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 2189.940058648,
+      "alphaInPool": 972816.322253884,
+      "spotPriceTao": 0.002251134164334542,
+      "volumeTao": 72298.223961586,
+      "taoInEmissionPerBlock": 0.000092716,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 68,
+      "name": "NOVA",
+      "description": "Accelerating drug discovery.",
+      "url": "https://www.metanova-labs.ai",
+      "github": "https://github.com/metanova-labs/nova/",
+      "owner": "5EcdJLAeYoxM3Tsf5VZ3NQPenPku218gqnjSoo3iJNy4V12V",
+      "tempo": 360,
+      "neurons": 64,
+      "taoInPool": 37899.71962014,
+      "alphaInPool": 2576433.535711185,
+      "spotPriceTao": 0.014710148387227215,
+      "volumeTao": 1763022.417343932,
+      "taoInEmissionPerBlock": 0.001994515,
+      "emissionEnabled": true,
+      "health": {
+        "score": 92,
+        "reasons": [
+          "only 64 neurons"
+        ]
+      }
+    },
+    {
+      "netuid": 69,
+      "name": "Herald",
+      "description": "Incentivising Mainstream Media via PR Firms",
+      "url": "https://www.heraldmedia.ai",
+      "github": "https://github.com/HeraldMedia/herald",
+      "owner": "5HBPFVcJxuhT6PFg93s5B5qa9GZjMQWRBWWEssZMDAMmRAvc",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 3116.058619955,
+      "alphaInPool": 774888.827318789,
+      "spotPriceTao": 0.004021297649544061,
+      "volumeTao": 83254.656686618,
+      "taoInEmissionPerBlock": 0,
+      "emissionEnabled": true,
+      "health": {
+        "score": 85,
+        "reasons": [
+          "TAO pool \u003c 10,000",
+          "zero TAO inflow emission"
+        ]
+      }
+    },
+    {
+      "netuid": 70,
+      "name": "Fugal",
+      "description": "Open competition to train cost-aware LLM routers, with hardware-attested benchmarks.",
+      "url": "https://www.fugalai.com",
+      "github": "https://github.com/fugal-ai/fugal-subnet",
+      "owner": "5Gj9WtHRjdLFrG7bP46rUtdW3K64PkHy8CWzoAAniHrr4zr6",
+      "tempo": 360,
+      "neurons": 128,
+      "taoInPool": 250.565232954,
+      "alphaInPool": 125940.85215669,
+      "spotPriceTao": 0.0019895469076408813,
+      "volumeTao": 15353.31677726,
+      "taoInEmissionPerBlock": 1.56e-7,
+      "emissionEnabled": true,
+      "health": {
+        "score": 88,
+        "reasons": [
+          "TAO pool \u003c 1,000"
+        ]
+      }
+    },
+    {
+      "netuid": 71,
+      "name": "Leadpoet",
+      "description": "Intent-driven AI for modern sales teams.",
+      "url": "https://leadpoet.com",
+      "github": "https://github.com/leadpoet/leadpoet",
+      "owner": "5DwHzMhBXPGPSSxnPzp3J8Y12UyYmU17nppQ8oHum6yrRjSk",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 3538.725191784,
+      "alphaInPool": 1793683.836400912,
+      "spotPriceTao": 0.0019728812402550126,
+      "volumeTao": 1525448.224590355,
+      "taoInEmissionPerBlock": 0.000006978,
+      "emissionEnabled": true,
+      "health": {
+        "score": 85,
+        "reasons": [
+          "TAO pool \u003c 10,000",
+          "volume/pool ratio 431.1x (wash-trade risk)"
+        ]
+      }
+    },
+    {
+      "netuid": 72,
+      "name": "coldev",
+      "description": "Collaborative development subnet",
+      "url": "https://coldev.io",
+      "github": "https://github.com/natixnetwork/streetvision-subnet",
+      "owner": "5FjP8fFbMb6pEHfRZyRegsmwRUMDuLFNcaBu1TerWMPEKgNh",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 5308.706650116,
+      "alphaInPool": 3388132.085270563,
+      "spotPriceTao": 0.0015668535099900235,
+      "volumeTao": 279165.600765243,
+      "taoInEmissionPerBlock": 1.4e-8,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 73,
+      "name": "Elenost",
+      "description": "Elenost AI is a Bittensor subnet focused on evaluating visual artificial intelligence. Its positioning emphasizes the assessment of visual intelligence, potentially supporting the measurement and improvement of computer vision and multimodal AI capabilities.",
+      "url": "https://elenost.ai/",
+      "github": null,
+      "owner": "5GHtVze5TpNih1iRriz4rK1gDJiUdHkMTSR9X9Wc6Nk6LyiT",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 5292.798056897,
+      "alphaInPool": 2876987.914606191,
+      "spotPriceTao": 0.0018397011784533305,
+      "volumeTao": 590918.612898944,
+      "taoInEmissionPerBlock": 0.000048635,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 74,
+      "name": "Gittensor",
+      "description": "autonomous software development",
+      "url": "https://gittensor.io",
+      "github": "https://github.com/entrius/gittensor/tree/main",
+      "owner": "5D1VXeeSdrfyrBdMe4SNwKnRsmzrjXES9dhx6kQkCHhJUPvS",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 8277.540395418,
+      "alphaInPool": 1329654.402875802,
+      "spotPriceTao": 0.006225332219797247,
+      "volumeTao": 442144.190305998,
+      "taoInEmissionPerBlock": 0,
+      "emissionEnabled": true,
+      "health": {
+        "score": 85,
+        "reasons": [
+          "TAO pool \u003c 10,000",
+          "zero TAO inflow emission"
+        ]
+      }
+    },
+    {
+      "netuid": 75,
+      "name": "Hippius",
+      "description": "Blockchain-backed cloud: storage, VMs, and apps with unmatched transparency, trust, and power.",
+      "url": "https://hippius.com/",
+      "github": "https://github.com/thenervelab/thebrain",
+      "owner": "5DAQpczEK4vzBn1waHkC4BZGqGPZ1dwPxKVsj36JDofHAw3a",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 35065.781249742,
+      "alphaInPool": 1987701.91958585,
+      "spotPriceTao": 0.017641368106666704,
+      "volumeTao": 1764778.095262378,
+      "taoInEmissionPerBlock": 0.002456066,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 76,
+      "name": "Ormas",
+      "description": "Ormas is an Outcomes API for coding work on Bittensor subnet 76, in development. Clients post a change and the test that proves it; miners quote a firm price for the passing result and deliver a branch. Miners will be paid only when independent validators accept the delivery, and clients will be charged the accepted quote and nothing on a miss. Protocol, thin client, reference miner and reference validator: MIT.",
+      "url": "https://ormas.ai",
+      "github": "https://github.com/heroncovelabs/ormas-subnet",
+      "owner": "5CLWmDjLwkDtLQ86y9aiwfzrUCrtnnSWS9oEXianj2jMDCAo",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 329.074798301,
+      "alphaInPool": 131527.548631605,
+      "spotPriceTao": 0.002501945803176978,
+      "volumeTao": 20552.403964807,
+      "taoInEmissionPerBlock": 1e-9,
+      "emissionEnabled": true,
+      "health": {
+        "score": 88,
+        "reasons": [
+          "TAO pool \u003c 1,000"
+        ]
+      }
+    },
+    {
+      "netuid": 77,
+      "name": "Liquidity",
+      "description": "Supply liquidity on external chains via uniswap, incentivize any project",
+      "url": "https://sn77.xyz",
+      "github": "https://github.com/creativebuilds/sn77",
+      "owner": "5GxxsUeYRyJSJKCuPeG1jZZiCummHJttmTNsfgDRSfxVnhGi",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 10857.304115549,
+      "alphaInPool": 2596552.110250583,
+      "spotPriceTao": 0.0041814312421025145,
+      "volumeTao": 413848.54457613,
+      "taoInEmissionPerBlock": 0.000584901,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 78,
+      "name": "Sentinel",
+      "description": "Confidential MCP for AI agents. Miners run MCP servers inside Intel TDX enclaves; every answer carries a hardware attestation anyone can check.",
+      "url": "https://sentinelsubnet.com",
+      "github": "https://github.com/Ayoshiss/sentinel-subnet",
+      "owner": "5GQWJ35LDDZ1rEgdMhSUiWZ48emaVDvuAPjEXyVNo5uMEJuE",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 96.25542282,
+      "alphaInPool": 18509.929754616,
+      "spotPriceTao": 0.00520020465210009,
+      "volumeTao": 2689.694879925,
+      "taoInEmissionPerBlock": 0,
+      "emissionEnabled": true,
+      "health": {
+        "score": 65,
+        "reasons": [
+          "TAO pool \u003c 100",
+          "zero TAO inflow emission"
+        ]
+      }
+    },
+    {
+      "netuid": 79,
+      "name": "MVTRX",
+      "description": "Building a SOTA Exchange for dTAO and Beyond",
+      "url": "https://mvtrx.ai",
+      "github": "https://github.com/taos-im/sn-79",
+      "owner": "5Fxp7QBG81X7PLdMkAe1RLCvqqfQSw9rJC5ppEQs9FP8qez9",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 6701.199116666,
+      "alphaInPool": 2413283.580289894,
+      "spotPriceTao": 0.0027767972116484645,
+      "volumeTao": 506701.135670618,
+      "taoInEmissionPerBlock": 0.000227947,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 80,
+      "name": "OpenRoboto",
+      "description": "An open competition on Bittensor for continuously improving robotics models and collecting egocentric data",
+      "url": "https://www.openroboto.ai/",
+      "github": "https://github.com/openroboto-ai/openroboto-subnet",
+      "owner": "5CG1eFiaZkWTCUEjD23i7Uiu6AjTkLkgkCu3EyXKFFAkkT2T",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 6180.604592037,
+      "alphaInPool": 417975.474449295,
+      "spotPriceTao": 0.014787002993848565,
+      "volumeTao": 499380.260902609,
+      "taoInEmissionPerBlock": 0.003683969,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 81,
+      "name": "Reliquary",
+      "description": "The RL layer of Bittensor",
+      "url": "https://www.reliqua.ai/",
+      "github": "https://github.com/reliquadotai/reliquary",
+      "owner": "5GnpQR4Nt3f5AQqBXuhf7GkkaEHhAVQrVk4EsK4daZDmkAQT",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 15417.992255696,
+      "alphaInPool": 3428130.655305476,
+      "spotPriceTao": 0.0044974926004744484,
+      "volumeTao": 992272.516248599,
+      "taoInEmissionPerBlock": 0.000644166,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 82,
+      "name": "Noah",
+      "description": null,
+      "url": "https://subnet82.com",
+      "github": "https://github.com/Vora-Inc/NOAH",
+      "owner": "5GGrRdUatgDLiJxnytdWfYCwsAb1Cyo4U5Dw1HmLiAcbWj88",
+      "tempo": 360,
+      "neurons": 82,
+      "taoInPool": 1404.725093141,
+      "alphaInPool": 111389.965338192,
+      "spotPriceTao": 0.012610876472365373,
+      "volumeTao": 24596.146518612,
+      "taoInEmissionPerBlock": 0.007106397,
+      "emissionEnabled": true,
+      "health": {
+        "score": 87,
+        "reasons": [
+          "TAO pool \u003c 10,000",
+          "only 82 neurons"
+        ]
+      }
+    },
+    {
+      "netuid": 83,
+      "name": "CliqueAI",
+      "description": "CliqueAI - AI-Powered Maximum Clique Solver Network",
+      "url": "https://cliqueai.toptensor.ai/",
+      "github": "https://github.com/toptensor/CliqueAI",
+      "owner": "5DqEjRLyNN8k3WbEXhA36tyGG4YpWyPEcVSTa47XxspNHhc3",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 7456.536612167,
+      "alphaInPool": 1285615.619186098,
+      "spotPriceTao": 0.005799973569773219,
+      "volumeTao": 157757.057035316,
+      "taoInEmissionPerBlock": 0.001069457,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 84,
+      "name": "Soren",
+      "description": "Soren is an audio AI platform to train and serve models that speak naturally, create music, and understand sound.",
+      "url": "https://sorenlabs.io",
+      "github": "https://github.com/sorenlabsio/soren",
+      "owner": "5EqGqgm6NjaEqEBLpeodSBAeuu3mnBkLHCYntZsahcTEbTtX",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 560.146244172,
+      "alphaInPool": 44397.045239741,
+      "spotPriceTao": 0.012616746027742359,
+      "volumeTao": 2897.435448998,
+      "taoInEmissionPerBlock": 0.006672787,
+      "emissionEnabled": true,
+      "health": {
+        "score": 88,
+        "reasons": [
+          "TAO pool \u003c 1,000"
+        ]
+      }
+    },
+    {
+      "netuid": 85,
+      "name": "Vidaio",
+      "description": "Next-Generation Video Processing Powered By AI",
+      "url": "https://vidaio.io/",
+      "github": "https://github.com/vidaio-subnet/vidaio-subnet",
+      "owner": "5GTPBjA4uXhuQ51SJB7Jd55JwY6dKEnbnjCrsSSEXy3MN63z",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 10279.038101671,
+      "alphaInPool": 3203746.263482168,
+      "spotPriceTao": 0.0032084432587050956,
+      "volumeTao": 1630718.313085577,
+      "taoInEmissionPerBlock": 0.00037652,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 86,
+      "name": "OnSale",
+      "description": "Reach out @SteveJYY on Telegram for subnet sale.",
+      "url": null,
+      "github": null,
+      "owner": "5DyodYTECAMEm31NkqhbbjNw93QeCMQMptxSpqsxW1YmzAmD",
+      "tempo": 360,
+      "neurons": 8,
+      "taoInPool": 604.541127081,
+      "alphaInPool": 95147.565135427,
+      "spotPriceTao": 0.006353721466445669,
+      "volumeTao": 18582.676728378,
+      "taoInEmissionPerBlock": 0.000192295,
+      "emissionEnabled": true,
+      "health": {
+        "score": 68,
+        "reasons": [
+          "TAO pool \u003c 1,000",
+          "only 8 neurons"
+        ]
+      }
+    },
+    {
+      "netuid": 87,
+      "name": "Provenonce",
+      "description": "verified execution of agentic workflows for enterprise, delivering Proof of Assurance",
+      "url": "https://provenonce.ai",
+      "github": null,
+      "owner": "5HartH15eyQoKJk98jTMwhY9nW4JRfWEznqLRD1oQJuwdBHV",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 1236.661696039,
+      "alphaInPool": 554017.340027552,
+      "spotPriceTao": 0.002232171462318308,
+      "volumeTao": 145429.593764861,
+      "taoInEmissionPerBlock": 0,
+      "emissionEnabled": true,
+      "health": {
+        "score": 85,
+        "reasons": [
+          "TAO pool \u003c 10,000",
+          "zero TAO inflow emission"
+        ]
+      }
+    },
+    {
+      "netuid": 88,
+      "name": "Investing",
+      "description": "Decentralized AUM",
+      "url": "https://Investing88.ai",
+      "github": "https://github.com/mobiusfund/investing",
+      "owner": "5FhMsGJS7WYdwBzcgsTWxEtY7UCYLZdmBVLcNPmCxr3ppiKS",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 5273.37991105,
+      "alphaInPool": 2419712.502434312,
+      "spotPriceTao": 0.0021793415150538767,
+      "volumeTao": 747211.806546055,
+      "taoInEmissionPerBlock": 0.000093213,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 89,
+      "name": "InfiniteQuant",
+      "description": "Proof of Edge - Trading signals",
+      "url": "https://infinitequant.app",
+      "github": "https://github.com/DeltaCompute24/InfiniteQuant-Subnet",
+      "owner": "5Dc5NmEUptDeMLrxDSvg8kfCToxJkiF47apAYSVTycAVvDN4",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 5812.235818602,
+      "alphaInPool": 2206544.221031662,
+      "spotPriceTao": 0.002634089887346336,
+      "volumeTao": 200154.375518218,
+      "taoInEmissionPerBlock": 0.000186976,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 90,
+      "name": "KubeTEE",
+      "description": "KubeTEE AI Factory: Confidential Computing TEE Multi-Cluster K8s",
+      "url": "https://kubetee.ai",
+      "github": "https://github.com/KubeTEE-AI/kubetee-subnet",
+      "owner": "5C9y6fnLPSzBeh1Np7f4DnGen42xV29nL9qZTDuwpVC4iTEE",
+      "tempo": 360,
+      "neurons": 165,
+      "taoInPool": 5716.784135762,
+      "alphaInPool": 497544.877487145,
+      "spotPriceTao": 0.011489986922656447,
+      "volumeTao": 159163.664382216,
+      "taoInEmissionPerBlock": 0.00514427,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 91,
+      "name": "cascade",
+      "description": "SOTA Time Series Foundation Models",
+      "url": "https://www.cascade.industries/",
+      "github": "https://github.com/TensorLink-AI/cascade",
+      "owner": "5HEe7NjS4exuP9SptWZdwWqWrMrGTTEHf5ieQH8yZXA3zXtW",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 2418.824356655,
+      "alphaInPool": 963523.942669609,
+      "spotPriceTao": 0.0025103936181940954,
+      "volumeTao": 225353.572054356,
+      "taoInEmissionPerBlock": 0.000009102,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 92,
+      "name": "REAX",
+      "description": "Verified decision-model inference on Bittensor.",
+      "url": "https://reax.co/",
+      "github": "https://github.com/reaxlabs/reax-subnet",
+      "owner": "5FPxhawEs8JHggk5SPKSakw3dK7innveYTe3vgreVsKSLvuM",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 5093.908009248,
+      "alphaInPool": 284405.844503197,
+      "spotPriceTao": 0.017910700879393282,
+      "volumeTao": 304800.09356465,
+      "taoInEmissionPerBlock": 0.010266277,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 93,
+      "name": "Bitcast",
+      "description": "The Decentralized Creators Economy",
+      "url": "https://stats.bitcast.network/",
+      "github": "https://github.com/bitcast-network/bitcast",
+      "owner": "5EbY1SebUuz189w1G96JN4mmHnShAECA6JefCRYhSLqyYg2c",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 21372.794433177,
+      "alphaInPool": 1588443.288266751,
+      "spotPriceTao": 0.013455182562103419,
+      "volumeTao": 1290834.402905267,
+      "taoInEmissionPerBlock": 0.002001393,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 94,
+      "name": "Cathedral",
+      "description": "CPU sandboxes powering reinforcement learning on Bittensor.",
+      "url": "https://cathedral.computer/",
+      "github": "https://github.com/cathedralai/cathedral-sandbox",
+      "owner": "5CnwnkkCxrrNDuhy8Vvptd6j6ebrv9Z6mrTzD479f7uAiYat",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 2101.501024665,
+      "alphaInPool": 557519.403749325,
+      "spotPriceTao": 0.003769377371500219,
+      "volumeTao": 171835.159747705,
+      "taoInEmissionPerBlock": 9.3e-8,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 95,
+      "name": "Actual",
+      "description": "Heterogeneous inference network by Actual Computer Inc.",
+      "url": "https://actual.inc",
+      "github": "https://github.com/actual-computer/actual-subnet-95",
+      "owner": "5D5UhUuc6cC47CXUBHyBkpDBrdeyeL6bpWGAreZgNm5WTyrg",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 17642.885508917,
+      "alphaInPool": 1000402.981264842,
+      "spotPriceTao": 0.017635778620542022,
+      "volumeTao": 786702.614492344,
+      "taoInEmissionPerBlock": 0,
+      "emissionEnabled": true,
+      "health": {
+        "score": 90,
+        "reasons": [
+          "zero TAO inflow emission"
+        ]
+      }
+    },
+    {
+      "netuid": 96,
+      "name": "Verathos",
+      "description": "Verified AI inference and training subnet.",
+      "url": "https://verathos.ai",
+      "github": "https://github.com/verathos-ai/verathos",
+      "owner": "5CGq1JQhmZmR8w3pXFqycUgX9mcLt8bPwMZ8YDJbEmELpw7X",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 1719.451613959,
+      "alphaInPool": 909192.229901512,
+      "spotPriceTao": 0.0018911859972068382,
+      "volumeTao": 107880.581829401,
+      "taoInEmissionPerBlock": 0.000001472,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 97,
+      "name": "Ingot",
+      "description": "Open models, cast small.",
+      "url": "https://theingot.ai",
+      "github": "https://github.com/DendriteLabs/ingot",
+      "owner": "5GnW8owmMGn83WqL9JNYytmw458UYrTT6Ra5fH8TTUkzEbTb",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 9871.232598586,
+      "alphaInPool": 1118382.707794972,
+      "spotPriceTao": 0.008826345874077704,
+      "volumeTao": 575311.714645862,
+      "taoInEmissionPerBlock": 0.002548385,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 98,
+      "name": "NeverPlayAlone",
+      "description": "Living AI Companions that create memories alongside you",
+      "url": "https://neverplayalone.ai",
+      "github": "https://github.com/neverplayalone/neverplayalone_subnet",
+      "owner": "5EWzZCNsJe72k44Jd9oPUXRRkxVgFAtjyohgSwmTu6F8MBHM",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 3759.130632089,
+      "alphaInPool": 2594331.835852707,
+      "spotPriceTao": 0.0014489783381367043,
+      "volumeTao": 216688.574531575,
+      "taoInEmissionPerBlock": 0.000019155,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 99,
+      "name": "Axonry",
+      "description": "New Paradigm of decentralized training",
+      "url": "https://axonry.ai/",
+      "github": "https://github.com/AxOrganization/axonry",
+      "owner": "5HDnT2yz6pJE2dWvKDvmCoXFJvzHCtecupTHSnMcqSxHLkpG",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 1190.732872192,
+      "alphaInPool": 133469.801900376,
+      "spotPriceTao": 0.008921365396801759,
+      "volumeTao": 76403.610296644,
+      "taoInEmissionPerBlock": 0.004523999,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 100,
+      "name": "Cortex",
+      "description": "The open alternative to frontier AI | Efficient autonomous research",
+      "url": "https://network.cortex.foundation",
+      "github": "https://github.com/CortexLM/cortex",
+      "owner": "5FX6kmhYwTYRFaZjxEo7k9DaG8qRmqrJtLTMGRgnfjRcXiWU",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 1874.764765793,
+      "alphaInPool": 864167.079701816,
+      "spotPriceTao": 0.00216944710094707,
+      "volumeTao": 429164.95150761,
+      "taoInEmissionPerBlock": 0,
+      "emissionEnabled": true,
+      "health": {
+        "score": 75,
+        "reasons": [
+          "TAO pool \u003c 10,000",
+          "zero TAO inflow emission",
+          "volume/pool ratio 228.9x (wash-trade risk)"
+        ]
+      }
+    },
+    {
+      "netuid": 101,
+      "name": "Tag101",
+      "description": "Tag101 is a Bittensor subnet for decentralized social post tagging",
+      "url": "http://tag101.ai",
+      "github": "https://github.com/tag101-ai/tag101",
+      "owner": "5H8dNvi1jZRe1dcYN2FdknWKxfGx6u1o9pYm5zRMCZyy2Ex3",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 3240.979676183,
+      "alphaInPool": 1138334.515466504,
+      "spotPriceTao": 0.0028471241380700865,
+      "volumeTao": 169317.040505718,
+      "taoInEmissionPerBlock": 0.000249691,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 102,
+      "name": "ConnitoAI",
+      "description": "Contributors train specialized expert modules that are aggregated into powerful AI systems, without massive centralized compute.",
+      "url": "https://connito.ai/",
+      "github": "https://github.com/Connito-AI/Connito",
+      "owner": "5Hf5DCoutc7oKxjpvVr6YvhNmBimiw7YsMwaBH4htSNFJZYA",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 2498.194398826,
+      "alphaInPool": 884066.469094486,
+      "spotPriceTao": 0.0028257992879028664,
+      "volumeTao": 271959.186363233,
+      "taoInEmissionPerBlock": 0.000091534,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 103,
+      "name": "Terza Inference",
+      "description": "Terza Inference is a decentralized AI inference marketplace on Bittensor.",
+      "url": "https://terza.si",
+      "github": "https://github.com/terza-labs/terza-miner",
+      "owner": "5HZJ7QuYrNWhbWccjAcVTuTGMGmkcLs5ctWSe8AuYWuPweAN",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 301.098438241,
+      "alphaInPool": 234821.779344171,
+      "spotPriceTao": 0.0012822423843390155,
+      "volumeTao": 24969.969762975,
+      "taoInEmissionPerBlock": 0.000011445,
+      "emissionEnabled": true,
+      "health": {
+        "score": 88,
+        "reasons": [
+          "TAO pool \u003c 1,000"
+        ]
+      }
+    },
+    {
+      "netuid": 104,
+      "name": "TAOstatus",
+      "description": "Predictive Intelligence Layer for Bittensor",
+      "url": "https://taostatus.com/",
+      "github": "https://github.com/taostatus/taostatus-subnet",
+      "owner": "5HBb3F1bmDzdwQ5WTweXUvnKETTzu6aWNAH811vrLkvSdQAn",
+      "tempo": 360,
+      "neurons": 64,
+      "taoInPool": 6242.868261745,
+      "alphaInPool": 1420412.405113504,
+      "spotPriceTao": 0.004395109645107709,
+      "volumeTao": 80860.886272668,
+      "taoInEmissionPerBlock": 0.000733176,
+      "emissionEnabled": true,
+      "health": {
+        "score": 87,
+        "reasons": [
+          "TAO pool \u003c 10,000",
+          "only 64 neurons"
+        ]
+      }
+    },
+    {
+      "netuid": 105,
+      "name": "Beam",
+      "description": "Decentralized bandwidth. A global network. Powering the open internet.",
+      "url": "https://b1m.ai",
+      "github": "https://github.com/orgs/Beam-Network/repositories",
+      "owner": "5G3ic2pAzVu1gZmeUQfKGox3P8TetJw87asvyAdkb2o8aCCX",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 3999.505822266,
+      "alphaInPool": 1223841.468874515,
+      "spotPriceTao": 0.0032679933831169143,
+      "volumeTao": 666297.114201734,
+      "taoInEmissionPerBlock": 0.000405908,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 106,
+      "name": "Nodexo",
+      "description": "tokenized ai compute",
+      "url": "https://nodexo.ai",
+      "github": "https://github.com/nodexo-ai/nodexo",
+      "owner": "5CTdHCps1vJ9LrZ3SPM8ZweXWtgg6vgEqEb5W8xzuZHQHXpA",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 5005.185370807,
+      "alphaInPool": 2987964.634860997,
+      "spotPriceTao": 0.0016751153318251527,
+      "volumeTao": 386804.998287197,
+      "taoInEmissionPerBlock": 0.000033801,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 107,
+      "name": "Minos",
+      "description": "The Foundational Layer of Genomics",
+      "url": "https://theminos.ai",
+      "github": "https://github.com/minos-protocol/minos_subnet",
+      "owner": "5DA2vLrSXZxnT9G4Yrywx1Fpi4RXwMH1Ah7r8DTTWS7UZZBM",
+      "tempo": 360,
+      "neurons": 100,
+      "taoInPool": 17972.241411295,
+      "alphaInPool": 899408.397043664,
+      "spotPriceTao": 0.019982292216049316,
+      "volumeTao": 699975.995818921,
+      "taoInEmissionPerBlock": 0.005260614,
+      "emissionEnabled": true,
+      "health": {
+        "score": 92,
+        "reasons": [
+          "only 100 neurons"
+        ]
+      }
+    },
+    {
+      "netuid": 108,
+      "name": "ChipForge",
+      "description": "ChipForge decentralizes silicon design. Miners anywhere compete to build chips that accelerate AI, scored on real AI models.",
+      "url": "https://www.chipforge.io/",
+      "github": "https://github.com/TatsuProject/ChipForge_SN108",
+      "owner": "5FBwsAvvKjhe7bGSdtVSAaxm7huJAcWFZRb9WRpJJmrVUvoB",
+      "tempo": 360,
+      "neurons": 225,
+      "taoInPool": 345.374264353,
+      "alphaInPool": 169384.830851431,
+      "spotPriceTao": 0.0020389917008325907,
+      "volumeTao": 28015.609405175,
+      "taoInEmissionPerBlock": 1.32e-7,
+      "emissionEnabled": true,
+      "health": {
+        "score": 88,
+        "reasons": [
+          "TAO pool \u003c 1,000"
+        ]
+      }
+    },
+    {
+      "netuid": 109,
+      "name": null,
+      "description": null,
+      "url": null,
+      "github": null,
+      "owner": "5G8oYdq892Zwei6838k1y8a1snAH74MX74tb2ssecEDE4pe7",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 134.959146027,
+      "alphaInPool": 31658.584982065,
+      "spotPriceTao": 0.0042629557228617805,
+      "volumeTao": 0.672641594,
+      "taoInEmissionPerBlock": 0,
+      "emissionEnabled": true,
+      "health": {
+        "score": 63,
+        "reasons": [
+          "no on-chain identity",
+          "TAO pool \u003c 1,000",
+          "zero TAO inflow emission"
+        ]
+      }
+    },
+    {
+      "netuid": 110,
+      "name": "Green Compute",
+      "description": "Enterprise Inference Hardware, 100% Green Energy",
+      "url": "https://www.green-compute.com/",
+      "github": null,
+      "owner": "5D53sX6AwAzXUB24G85Ch35hYr5rCpXjYFWpFTe4uzBb75sL",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 13223.087234272,
+      "alphaInPool": 489398.929742697,
+      "spotPriceTao": 0.027019035863490914,
+      "volumeTao": 754580.217366862,
+      "taoInEmissionPerBlock": 0.0052082,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 111,
+      "name": "Claims",
+      "description": "Turning scientific literature into a structured claim-evidence graph",
+      "url": null,
+      "github": "https://github.com/DeSciClaims/Claims",
+      "owner": "5CGTryXjAmwmb3mAFD6B5ba2iBXZBcS5dN9pHLBxRoeonigv",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 4940.418119322,
+      "alphaInPool": 1511596.048752295,
+      "spotPriceTao": 0.0032683454838347394,
+      "volumeTao": 223274.369279091,
+      "taoInEmissionPerBlock": 0.000017777,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 112,
+      "name": "THOR",
+      "description": "Home of Open Source Robotics.",
+      "url": "https://thormachines.ai/",
+      "github": null,
+      "owner": "5FLYvgSLABgFkgK3m1KQJNm1wEHUimp1xRxePsedRG6N2yQC",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 7729.663700515,
+      "alphaInPool": 804419.899898318,
+      "spotPriceTao": 0.009608991151874862,
+      "volumeTao": 269603.211764824,
+      "taoInEmissionPerBlock": 0.001853745,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 113,
+      "name": "Elo",
+      "description": "The browser built for AI agents, made faster by a incentivized network racing on speed.",
+      "url": "https://elobrowser.com",
+      "github": "https://github.com/elobrowser/subnet113",
+      "owner": "5He5cn1QdhfYke6xM8z7XtD4AJ4aK9An2SAqfgGe9YkJrB6r",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 776.788721908,
+      "alphaInPool": 57212.021243012,
+      "spotPriceTao": 0.01357736896951318,
+      "volumeTao": 9538.159022352,
+      "taoInEmissionPerBlock": 0.007375206,
+      "emissionEnabled": true,
+      "health": {
+        "score": 88,
+        "reasons": [
+          "TAO pool \u003c 1,000"
+        ]
+      }
+    },
+    {
+      "netuid": 114,
+      "name": "bitts.io",
+      "description": "Agents owned by no one, open to everyone.",
+      "url": "https://bitts.io",
+      "github": "https://github.com/DendriteHQ/SOMA",
+      "owner": "5FHrQMjzzAhmL5zS9ys87ZrGCwG3vsVT9hXAUWZQ8SNdRqig",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 10947.138117708,
+      "alphaInPool": 588377.316293057,
+      "spotPriceTao": 0.018605642696557467,
+      "volumeTao": 402277.935519743,
+      "taoInEmissionPerBlock": 0.004753342,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 115,
+      "name": "MoirAI",
+      "description": "An evolving AIGC Harness for creators & agents.From idea to finished work.",
+      "url": null,
+      "github": "https://github.com/moirai115/MoirAI",
+      "owner": "5EkNnrTjnMYaj4x1gNxAnJne9UvKgfU6NZNjhm6XFWMstbdG",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 2918.517531319,
+      "alphaInPool": 1656442.68469618,
+      "spotPriceTao": 0.0017619188145071897,
+      "volumeTao": 173389.950128956,
+      "taoInEmissionPerBlock": 0,
+      "emissionEnabled": true,
+      "health": {
+        "score": 85,
+        "reasons": [
+          "TAO pool \u003c 10,000",
+          "zero TAO inflow emission"
+        ]
+      }
+    },
+    {
+      "netuid": 116,
+      "name": "Carbon",
+      "description": "Transforming engineering simulations through machine learning",
+      "url": "https://carbonphysics.ai",
+      "github": "https://github.com/carbonphysicsai/Carbon",
+      "owner": "5D5RwyMPFaKLwChEcfb5yPA6VENHxJBagcHkP5aztfg8Ynj9",
+      "tempo": 360,
+      "neurons": 512,
+      "taoInPool": 2477.348195547,
+      "alphaInPool": 132950.076992868,
+      "spotPriceTao": 0.01863367251513435,
+      "volumeTao": 111712.260900941,
+      "taoInEmissionPerBlock": 0.011103001,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 117,
+      "name": "everyframe.studio",
+      "description": "Every frame gets craft",
+      "url": "https://everyframe.studio/",
+      "github": "https://github.com/everyframe-studios/everyframe-miner",
+      "owner": "5FFDV7LGKVsVvyVbzSduzxQDPfBuJYHBM2QJPia5ikDivsXd",
+      "tempo": 360,
+      "neurons": 208,
+      "taoInPool": 4325.194683771,
+      "alphaInPool": 860753.622004369,
+      "spotPriceTao": 0.00502489280695591,
+      "volumeTao": 349481.799012389,
+      "taoInEmissionPerBlock": 0.001135348,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 118,
+      "name": "Ditto",
+      "description": "Open-Source Claude Cowork",
+      "url": "https://heyditto.ai",
+      "github": "https://github.com/orgs/ditto-assistant/repositories",
+      "owner": "5HGXqHbQjEmwnQsnnMa8pm13VUv9PP2jB4Vuv9nw7NwUYiAN",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 3575.238465659,
+      "alphaInPool": 1607334.3345197,
+      "spotPriceTao": 0.0022243278133714135,
+      "volumeTao": 837499.575882856,
+      "taoInEmissionPerBlock": 0.000099926,
+      "emissionEnabled": true,
+      "health": {
+        "score": 85,
+        "reasons": [
+          "TAO pool \u003c 10,000",
+          "volume/pool ratio 234.2x (wash-trade risk)"
+        ]
+      }
+    },
+    {
+      "netuid": 119,
+      "name": "CapabilityForge Next",
+      "description": "CapabilityForge Next rewards traceable training-data improvements that measurably enhance the accuracy, reasoning, clarity, age appropriateness, and safety of learning-oriented AI through reproducible evaluation.",
+      "url": null,
+      "github": "https://github.com/capabilityforge-next/capabilityforge",
+      "owner": "5GbLENPLG8Takn1puaz5HorPmrFtDT7i2PojiJsqutbaGwWu",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 2682.701435018,
+      "alphaInPool": 1554490.655064257,
+      "spotPriceTao": 0.0017257752089266222,
+      "volumeTao": 80952.598265044,
+      "taoInEmissionPerBlock": 0,
+      "emissionEnabled": true,
+      "health": {
+        "score": 85,
+        "reasons": [
+          "TAO pool \u003c 10,000",
+          "zero TAO inflow emission"
+        ]
+      }
+    },
+    {
+      "netuid": 120,
+      "name": "Affine",
+      "description": "Reason Mining",
+      "url": "www.affine.io",
+      "github": "https://github.com/AffineFoundation/affine",
+      "owner": "5EfNFhH2s9hJoVuK8qkQRx8bkpNncRifhbCHBFKs6qKqknak",
+      "tempo": 360,
+      "neurons": 1000,
+      "taoInPool": 73082.054130157,
+      "alphaInPool": 1926416.982901562,
+      "spotPriceTao": 0.03793677837083905,
+      "volumeTao": 1677550.542278244,
+      "taoInEmissionPerBlock": 0.006484611,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 121,
+      "name": "sundae_bar",
+      "description": "An enterprise AI platform that turns real business needs into ready-to-use AI solutions.",
+      "url": "https://www.sundaebar.ai/",
+      "github": "https://github.com/sundae-bar/bittensor-subnet",
+      "owner": "5CXGaDJsffVeBK4CDhBNMVK6MH7fHbL7AbnjzZ8XP6QzFLWm",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 5165.343963706,
+      "alphaInPool": 1675834.472732834,
+      "spotPriceTao": 0.003082251885702481,
+      "volumeTao": 557790.96647753,
+      "taoInEmissionPerBlock": 0,
+      "emissionEnabled": true,
+      "health": {
+        "score": 85,
+        "reasons": [
+          "TAO pool \u003c 10,000",
+          "zero TAO inflow emission"
+        ]
+      }
+    },
+    {
+      "netuid": 122,
+      "name": "CookingTAO",
+      "description": "Democratizing Bittensor Mining.",
+      "url": "https://cookingtao.com/",
+      "github": "https://github.com/CookingTao",
+      "owner": "5F3uH1G4QNyT8UR6D2Zf2zmXa6WAxYC3MfaiSGgg5pScWfY9",
+      "tempo": 360,
+      "neurons": 102,
+      "taoInPool": 1051.065272381,
+      "alphaInPool": 460007.336489315,
+      "spotPriceTao": 0.0022848880637481184,
+      "volumeTao": 61861.82840097,
+      "taoInEmissionPerBlock": 0.000074805,
+      "emissionEnabled": true,
+      "health": {
+        "score": 87,
+        "reasons": [
+          "TAO pool \u003c 10,000",
+          "only 102 neurons"
+        ]
+      }
+    },
+    {
+      "netuid": 123,
+      "name": "MANTIS",
+      "description": "Incentivizing cooperative prediction",
+      "url": "https://mantis123.com",
+      "github": "https://github.com/Barbariandev/MANTIS",
+      "owner": "5HVuEdEGMYisecwjkWC7dKDPEzgs9cECdsdCQagfPRVf6FxZ",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 4641.589784448,
+      "alphaInPool": 2974136.260636128,
+      "spotPriceTao": 0.0015606513547752603,
+      "volumeTao": 564208.853481946,
+      "taoInEmissionPerBlock": 0.000001222,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 124,
+      "name": "Swarm",
+      "description": null,
+      "url": "www.swarm124.com",
+      "github": "https://github.com/swarm-subnet/swarm",
+      "owner": "5HKYqfJrUFKYPMRFZZ7kfhUNEyHUbY2ZyEjQqKJf2RKVpeXM",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 10729.126812529,
+      "alphaInPool": 1624116.216194182,
+      "spotPriceTao": 0.006606132434088208,
+      "volumeTao": 349039.760339231,
+      "taoInEmissionPerBlock": 0.001037444,
+      "emissionEnabled": true,
+      "health": {
+        "score": 100,
+        "reasons": []
+      }
+    },
+    {
+      "netuid": 125,
+      "name": "Refinery",
+      "description": "Incentivizing the improvement of the algorithms behind a pretraining run",
+      "url": "https://refinery125.com",
+      "github": "https://github.com/Barbariandev/refinery",
+      "owner": "5DTzv2rL6YGQjCDNiWQJz2nE23fK1mDccH9eQimgiieyL3C4",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 4370.091573954,
+      "alphaInPool": 2473712.622339415,
+      "spotPriceTao": 0.0017666124732876854,
+      "volumeTao": 250264.449032737,
+      "taoInEmissionPerBlock": 0,
+      "emissionEnabled": true,
+      "health": {
+        "score": 85,
+        "reasons": [
+          "TAO pool \u003c 10,000",
+          "zero TAO inflow emission"
+        ]
+      }
+    },
+    {
+      "netuid": 126,
+      "name": "Attelier",
+      "description": "Decentralized Generative Video Platform",
+      "url": "https://attelier.ai",
+      "github": "https://github.com/attelierai/attelierai_subnet/",
+      "owner": "5DqrUa2z6E9taJdY8FGiPCrtCswsEjHjPbVo5xcTw2GqvKZm",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 2092.779226348,
+      "alphaInPool": 658187.962606876,
+      "spotPriceTao": 0.0031796072630364707,
+      "volumeTao": 75918.128393911,
+      "taoInEmissionPerBlock": 0,
+      "emissionEnabled": true,
+      "health": {
+        "score": 85,
+        "reasons": [
+          "TAO pool \u003c 10,000",
+          "zero TAO inflow emission"
+        ]
+      }
+    },
+    {
+      "netuid": 127,
+      "name": "Zils",
+      "description": "Small, fast decision models that replace expensive LLM calls. Miners compete to train the best open model.",
+      "url": "https://zils.ai",
+      "github": "https://github.com/ooo-hq/zils",
+      "owner": "5FU4uxAdrZsaWaezWwXEK93MwPX5gw2566BQK2WwrGUudfSH",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 2902.994881722,
+      "alphaInPool": 1362385.020754355,
+      "spotPriceTao": 0.002130818261723552,
+      "volumeTao": 662789.998442382,
+      "taoInEmissionPerBlock": 6.3e-8,
+      "emissionEnabled": true,
+      "health": {
+        "score": 85,
+        "reasons": [
+          "TAO pool \u003c 10,000",
+          "volume/pool ratio 228.3x (wash-trade risk)"
+        ]
+      }
+    },
+    {
+      "netuid": 128,
+      "name": "ByteLeap",
+      "description": "Pioneering the Future of Cloud & Blockchain",
+      "url": "ByteLeap.ai",
+      "github": "https://github.com/byteleapai/byteleap-Miner",
+      "owner": "5GgMeLFN4YssT6f9i9pZpRmczt8GYDsCZ1nYPiGRcTPWn3AA",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 4020.427303135,
+      "alphaInPool": 1496745.726391653,
+      "spotPriceTao": 0.0026861124319542407,
+      "volumeTao": 98701.186711318,
+      "taoInEmissionPerBlock": 0.000203112,
+      "emissionEnabled": true,
+      "health": {
+        "score": 95,
+        "reasons": [
+          "TAO pool \u003c 10,000"
+        ]
+      }
+    },
+    {
+      "netuid": 129,
+      "name": "Microtensor",
+      "description": "Task-specific small models that match frontier quality at a fraction of the cost, with proof. Miners fine-tune specialists; validators test them on hidden, rotating tasks and re-run their calls, so every published score is a verified measurement, not a claim.",
+      "url": "https://www.microtensor.cloud/",
+      "github": "https://github.com/microtensor-io/microtensor-subnet",
+      "owner": "5DCRSQnAiSFdVzRgxZpUCASGv2iGMvmtMBeowJtHHu7ZbizZ",
+      "tempo": 360,
+      "neurons": 227,
+      "taoInPool": 273.642829964,
+      "alphaInPool": 51026.915408078,
+      "spotPriceTao": 0.0053627154958435915,
+      "volumeTao": 10063.714237688,
+      "taoInEmissionPerBlock": 0.000859289,
+      "emissionEnabled": true,
+      "health": {
+        "score": 88,
+        "reasons": [
+          "TAO pool \u003c 1,000"
+        ]
+      }
+    },
+    {
+      "netuid": 130,
+      "name": "Atlas",
+      "description": "Dedicated-core CPU servers on vetted physical hardware.",
+      "url": "https://atlasbox.cloud",
+      "github": "https://github.com/atlas-compute/atlas-compute",
+      "owner": "5CiMnNCYJPRVkCWVF1GQs18YvxHdvZCJPTNUhutU8EQN7cum",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 232.701820544,
+      "alphaInPool": 29678.29812055,
+      "spotPriceTao": 0.007840807434401752,
+      "volumeTao": 2312.384008905,
+      "taoInEmissionPerBlock": 0.002830552,
+      "emissionEnabled": true,
+      "health": {
+        "score": 88,
+        "reasons": [
+          "TAO pool \u003c 1,000"
+        ]
+      }
+    },
+    {
+      "netuid": 131,
+      "name": "Unidroid",
+      "description": "Real and synthetic robotics datasets, plus rewarded challenges for post-training robot brains. Physical AI.",
+      "url": "https://unidroid.ai",
+      "github": "https://github.com/Unidroid-AI/unidroid-subnet",
+      "owner": "5CahisS9pQcwuCN3mM4EmXCtFs5hvK8QDSvPozUDuwqaio89",
+      "tempo": 360,
+      "neurons": 9,
+      "taoInPool": 180.373990453,
+      "alphaInPool": 26454.329729056,
+      "spotPriceTao": 0.0068183164079521925,
+      "volumeTao": 1987.395710979,
+      "taoInEmissionPerBlock": 0.00124759,
+      "emissionEnabled": true,
+      "health": {
+        "score": 68,
+        "reasons": [
+          "TAO pool \u003c 1,000",
+          "only 9 neurons"
+        ]
+      }
+    },
+    {
+      "netuid": 132,
+      "name": "kitani",
+      "description": "Uncensored language models for kitani.ai",
+      "url": "https://kitani.ai/",
+      "github": "https://github.com/kitani-inc/kitani-subnet",
+      "owner": "5CSEvx7KDfj47iSkwQoNVaT1WWkfw3uDmJgmNZZsAMQaJpgs",
+      "tempo": 360,
+      "neurons": 256,
+      "taoInPool": 182.651881856,
+      "alphaInPool": 40256.267720813,
+      "spotPriceTao": 0.004537228416770655,
+      "volumeTao": 28261.698772594,
+      "taoInEmissionPerBlock": 0.001502,
+      "emissionEnabled": true,
+      "health": {
+        "score": 88,
+        "reasons": [
+          "TAO pool \u003c 1,000"
+        ]
+      }
+    },
+    {
+      "netuid": 133,
+      "name": "signet",
+      "description": "Signet combines advanced AI and linguistic research to deliver translation with nuance, context, and clarity.",
+      "url": "https://signtech.ai/",
+      "github": "https://github.com/Signtech-Lab/signet-subnet",
+      "owner": "5HZ7AceEtg8AgD1Ljmt4JufwAJxjWLtbJ7LBDDR3jEXkKCLy",
+      "tempo": 360,
+      "neurons": 23,
+      "taoInPool": 158.786803829,
+      "alphaInPool": 29308.313223964,
+      "spotPriceTao": 0.005417807658039074,
+      "volumeTao": 5074.796684204,
+      "taoInEmissionPerBlock": 0.000585845,
+      "emissionEnabled": true,
+      "health": {
+        "score": 68,
+        "reasons": [
+          "TAO pool \u003c 1,000",
+          "only 23 neurons"
+        ]
+      }
+    },
+    {
+      "netuid": 134,
+      "name": null,
+      "description": null,
+      "url": null,
+      "github": null,
+      "owner": "5DF2jrMkTXj9XZCxYipP8FbzWLHnPVnNWaiyVLA7L2rBMTz8",
+      "tempo": 360,
+      "neurons": 245,
+      "taoInPool": 162.508284925,
+      "alphaInPool": 37577.634210357,
+      "spotPriceTao": 0.004324601277858256,
+      "volumeTao": 3.920110593,
+      "taoInEmissionPerBlock": 0,
+      "emissionEnabled": true,
+      "health": {
+        "score": 63,
+        "reasons": [
+          "no on-chain identity",
+          "TAO pool \u003c 1,000",
+          "zero TAO inflow emission"
+        ]
+      }
+    },
+    {
+      "netuid": 135,
+      "name": "Layer 1",
+      "description": "The physical layer of Bittensor",
+      "url": "https://layer1compute.com",
+      "github": "https://github.com/layer1compute/layer1",
+      "owner": "5ENuu5gjmRQ1mXrycSKzN8pu5cjcKhtd4hVPo1iSPp1uucPF",
+      "tempo": 360,
+      "neurons": 6,
+      "taoInPool": 445.010269552,
+      "alphaInPool": 16426.409720385,
+      "spotPriceTao": 0.02709114633855425,
+      "volumeTao": 1419.981531916,
+      "taoInEmissionPerBlock": 0.001442079,
+      "emissionEnabled": true,
+      "health": {
+        "score": 68,
+        "reasons": [
+          "TAO pool \u003c 1,000",
+          "only 6 neurons"
+        ]
+      }
+    },
+    {
+      "netuid": 136,
+      "name": null,
+      "description": null,
+      "url": null,
+      "github": null,
+      "owner": "5H1i5cQFJHGieBsqhB3KiZF35E68Z7ahfrJmzrkSsY9xYBFa",
+      "tempo": 360,
+      "neurons": 37,
+      "taoInPool": 278.143445607,
+      "alphaInPool": 32094.749154063,
+      "spotPriceTao": 0.008666322465143452,
+      "volumeTao": 438.400038998,
+      "taoInEmissionPerBlock": 0,
+      "emissionEnabled": true,
+      "health": {
+        "score": 55,
+        "reasons": [
+          "no on-chain identity",
+          "TAO pool \u003c 1,000",
+          "only 37 neurons",
+          "zero TAO inflow emission"
+        ]
+      }
+    }
+  ],
+  "validators": {
+    "watchedNetuids": [
+      64,
+      51,
+      4,
+      8,
+      120,
+      3,
+      44,
+      9,
+      56,
+      53,
+      68,
+      75,
+      34,
+      5,
+      19,
+      28,
+      14,
+      62,
+      11,
+      93
+    ],
+    "subnets": [
+      {
+        "netuid": 64,
+        "name": "Chutes",
+        "tempo": 360,
+        "validatorCount": 23,
+        "withWeights": 14,
+        "avgTrust": 0.6073,
+        "staleCount": 9,
+        "neverUpdatedCount": 0,
+        "weightCopyPairCount": 91,
+        "weightCopyExamples": [
+          {
+            "a": 1,
+            "b": 6,
+            "similarity": 1
+          },
+          {
+            "a": 1,
+            "b": 46,
+            "similarity": 1
+          },
+          {
+            "a": 1,
+            "b": 59,
+            "similarity": 1
+          },
+          {
+            "a": 1,
+            "b": 61,
+            "similarity": 1
+          },
+          {
+            "a": 1,
+            "b": 71,
+            "similarity": 1
+          }
+        ],
+        "topValidators": [
+          {
+            "uid": 1,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691958,
+            "staleBlocks": 67,
+            "dividends": 18208,
+            "weightTargets": 15
+          },
+          {
+            "uid": 59,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691958,
+            "staleBlocks": 67,
+            "dividends": 15023,
+            "weightTargets": 15
+          },
+          {
+            "uid": 234,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691961,
+            "staleBlocks": 64,
+            "dividends": 335,
+            "weightTargets": 15
+          },
+          {
+            "uid": 147,
+            "trust": 0.9999694819562066,
+            "active": true,
+            "lastUpdate": 9691959,
+            "staleBlocks": 66,
+            "dividends": 384,
+            "weightTargets": 15
+          },
+          {
+            "uid": 225,
+            "trust": 0.9999542229343099,
+            "active": true,
+            "lastUpdate": 9691961,
+            "staleBlocks": 64,
+            "dividends": 572,
+            "weightTargets": 15
+          }
+        ]
+      },
+      {
+        "netuid": 51,
+        "name": "lium.io",
+        "tempo": 360,
+        "validatorCount": 12,
+        "withWeights": 9,
+        "avgTrust": 0.7478,
+        "staleCount": 3,
+        "neverUpdatedCount": 0,
+        "weightCopyPairCount": 36,
+        "weightCopyExamples": [
+          {
+            "a": 3,
+            "b": 41,
+            "similarity": 0.9999
+          },
+          {
+            "a": 3,
+            "b": 72,
+            "similarity": 0.9999
+          },
+          {
+            "a": 3,
+            "b": 84,
+            "similarity": 1
+          },
+          {
+            "a": 3,
+            "b": 91,
+            "similarity": 1
+          },
+          {
+            "a": 3,
+            "b": 104,
+            "similarity": 0.9999
+          }
+        ],
+        "topValidators": [
+          {
+            "uid": 3,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691664,
+            "staleBlocks": 361,
+            "dividends": 44161,
+            "weightTargets": 87
+          },
+          {
+            "uid": 41,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691939,
+            "staleBlocks": 86,
+            "dividends": 101,
+            "weightTargets": 91
+          },
+          {
+            "uid": 72,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691805,
+            "staleBlocks": 220,
+            "dividends": 1335,
+            "weightTargets": 91
+          },
+          {
+            "uid": 84,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691975,
+            "staleBlocks": 50,
+            "dividends": 368,
+            "weightTargets": 87
+          },
+          {
+            "uid": 91,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691713,
+            "staleBlocks": 312,
+            "dividends": 603,
+            "weightTargets": 87
+          }
+        ]
+      },
+      {
+        "netuid": 4,
+        "name": "Targon",
+        "tempo": 360,
+        "validatorCount": 15,
+        "withWeights": 10,
+        "avgTrust": 0.661,
+        "staleCount": 6,
+        "neverUpdatedCount": 0,
+        "weightCopyPairCount": 45,
+        "weightCopyExamples": [
+          {
+            "a": 6,
+            "b": 28,
+            "similarity": 1
+          },
+          {
+            "a": 6,
+            "b": 31,
+            "similarity": 1
+          },
+          {
+            "a": 6,
+            "b": 50,
+            "similarity": 1
+          },
+          {
+            "a": 6,
+            "b": 57,
+            "similarity": 1
+          },
+          {
+            "a": 6,
+            "b": 93,
+            "similarity": 0.9888
+          }
+        ],
+        "topValidators": [
+          {
+            "uid": 6,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691767,
+            "staleBlocks": 258,
+            "dividends": 1984,
+            "weightTargets": 4
+          },
+          {
+            "uid": 28,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691767,
+            "staleBlocks": 258,
+            "dividends": 37449,
+            "weightTargets": 4
+          },
+          {
+            "uid": 31,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691752,
+            "staleBlocks": 273,
+            "dividends": 14554,
+            "weightTargets": 4
+          },
+          {
+            "uid": 50,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691676,
+            "staleBlocks": 349,
+            "dividends": 3380,
+            "weightTargets": 4
+          },
+          {
+            "uid": 57,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691988,
+            "staleBlocks": 37,
+            "dividends": 66,
+            "weightTargets": 4
+          }
+        ]
+      },
+      {
+        "netuid": 8,
+        "name": "Vanta",
+        "tempo": 360,
+        "validatorCount": 16,
+        "withWeights": 14,
+        "avgTrust": 0.736,
+        "staleCount": 4,
+        "neverUpdatedCount": 0,
+        "weightCopyPairCount": 56,
+        "weightCopyExamples": [
+          {
+            "a": 1,
+            "b": 12,
+            "similarity": 0.9999
+          },
+          {
+            "a": 1,
+            "b": 27,
+            "similarity": 1
+          },
+          {
+            "a": 1,
+            "b": 31,
+            "similarity": 1
+          },
+          {
+            "a": 1,
+            "b": 96,
+            "similarity": 1
+          },
+          {
+            "a": 1,
+            "b": 111,
+            "similarity": 1
+          }
+        ],
+        "topValidators": [
+          {
+            "uid": 1,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9692007,
+            "staleBlocks": 18,
+            "dividends": 31323,
+            "weightTargets": 99
+          },
+          {
+            "uid": 27,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691844,
+            "staleBlocks": 181,
+            "dividends": 8293,
+            "weightTargets": 99
+          },
+          {
+            "uid": 31,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691984,
+            "staleBlocks": 41,
+            "dividends": 18594,
+            "weightTargets": 99
+          },
+          {
+            "uid": 96,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691985,
+            "staleBlocks": 40,
+            "dividends": 76,
+            "weightTargets": 99
+          },
+          {
+            "uid": 111,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691983,
+            "staleBlocks": 42,
+            "dividends": 30,
+            "weightTargets": 99
+          }
+        ]
+      },
+      {
+        "netuid": 120,
+        "name": "Affine",
+        "tempo": 360,
+        "validatorCount": 1,
+        "withWeights": 1,
+        "avgTrust": 0,
+        "staleCount": 0,
+        "neverUpdatedCount": 0,
+        "weightCopyPairCount": 0,
+        "weightCopyExamples": [],
+        "topValidators": [
+          {
+            "uid": 0,
+            "trust": 0,
+            "active": true,
+            "lastUpdate": 9691976,
+            "staleBlocks": 49,
+            "dividends": 64588,
+            "weightTargets": 10
+          }
+        ]
+      },
+      {
+        "netuid": 3,
+        "name": "Teutonic",
+        "tempo": 360,
+        "validatorCount": 1,
+        "withWeights": 1,
+        "avgTrust": 1,
+        "staleCount": 0,
+        "neverUpdatedCount": 0,
+        "weightCopyPairCount": 0,
+        "weightCopyExamples": [],
+        "topValidators": [
+          {
+            "uid": 204,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691998,
+            "staleBlocks": 27,
+            "dividends": 65535,
+            "weightTargets": 3
+          }
+        ]
+      },
+      {
+        "netuid": 44,
+        "name": "Score",
+        "tempo": 360,
+        "validatorCount": 13,
+        "withWeights": 7,
+        "avgTrust": 0.5804,
+        "staleCount": 11,
+        "neverUpdatedCount": 0,
+        "weightCopyPairCount": 3,
+        "weightCopyExamples": [
+          {
+            "a": 65,
+            "b": 124,
+            "similarity": 1
+          },
+          {
+            "a": 65,
+            "b": 184,
+            "similarity": 1
+          },
+          {
+            "a": 124,
+            "b": 184,
+            "similarity": 1
+          }
+        ],
+        "topValidators": [
+          {
+            "uid": 65,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 8716079,
+            "staleBlocks": 975946,
+            "dividends": 12304,
+            "weightTargets": 1
+          },
+          {
+            "uid": 112,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 8269750,
+            "staleBlocks": 1422275,
+            "dividends": 4083,
+            "weightTargets": 0
+          },
+          {
+            "uid": 124,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 8763092,
+            "staleBlocks": 928933,
+            "dividends": 117,
+            "weightTargets": 1
+          },
+          {
+            "uid": 156,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 7135258,
+            "staleBlocks": 2556767,
+            "dividends": 17682,
+            "weightTargets": 227
+          },
+          {
+            "uid": 184,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691981,
+            "staleBlocks": 44,
+            "dividends": 16859,
+            "weightTargets": 1
+          }
+        ]
+      },
+      {
+        "netuid": 9,
+        "name": "iota",
+        "tempo": 360,
+        "validatorCount": 13,
+        "withWeights": 11,
+        "avgTrust": 0.8461,
+        "staleCount": 2,
+        "neverUpdatedCount": 0,
+        "weightCopyPairCount": 55,
+        "weightCopyExamples": [
+          {
+            "a": 22,
+            "b": 40,
+            "similarity": 1
+          },
+          {
+            "a": 22,
+            "b": 64,
+            "similarity": 1
+          },
+          {
+            "a": 22,
+            "b": 68,
+            "similarity": 1
+          },
+          {
+            "a": 22,
+            "b": 76,
+            "similarity": 1
+          },
+          {
+            "a": 22,
+            "b": 109,
+            "similarity": 1
+          }
+        ],
+        "topValidators": [
+          {
+            "uid": 22,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9692012,
+            "staleBlocks": 13,
+            "dividends": 3494,
+            "weightTargets": 2
+          },
+          {
+            "uid": 40,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691932,
+            "staleBlocks": 93,
+            "dividends": 1584,
+            "weightTargets": 2
+          },
+          {
+            "uid": 64,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691953,
+            "staleBlocks": 72,
+            "dividends": 553,
+            "weightTargets": 2
+          },
+          {
+            "uid": 68,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9692012,
+            "staleBlocks": 13,
+            "dividends": 332,
+            "weightTargets": 2
+          },
+          {
+            "uid": 76,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9692015,
+            "staleBlocks": 10,
+            "dividends": 557,
+            "weightTargets": 2
+          }
+        ]
+      },
+      {
+        "netuid": 56,
+        "name": "Gradients",
+        "tempo": 360,
+        "validatorCount": 15,
+        "withWeights": 13,
+        "avgTrust": 0.8667,
+        "staleCount": 2,
+        "neverUpdatedCount": 0,
+        "weightCopyPairCount": 78,
+        "weightCopyExamples": [
+          {
+            "a": 7,
+            "b": 26,
+            "similarity": 1
+          },
+          {
+            "a": 7,
+            "b": 36,
+            "similarity": 1
+          },
+          {
+            "a": 7,
+            "b": 38,
+            "similarity": 1
+          },
+          {
+            "a": 7,
+            "b": 50,
+            "similarity": 1
+          },
+          {
+            "a": 7,
+            "b": 101,
+            "similarity": 1
+          }
+        ],
+        "topValidators": [
+          {
+            "uid": 7,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9692014,
+            "staleBlocks": 11,
+            "dividends": 1150,
+            "weightTargets": 6
+          },
+          {
+            "uid": 36,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691964,
+            "staleBlocks": 61,
+            "dividends": 8775,
+            "weightTargets": 6
+          },
+          {
+            "uid": 38,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691929,
+            "staleBlocks": 96,
+            "dividends": 1718,
+            "weightTargets": 6
+          },
+          {
+            "uid": 50,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691969,
+            "staleBlocks": 56,
+            "dividends": 783,
+            "weightTargets": 6
+          },
+          {
+            "uid": 101,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691959,
+            "staleBlocks": 66,
+            "dividends": 6596,
+            "weightTargets": 6
+          }
+        ]
+      },
+      {
+        "netuid": 53,
+        "name": "engy",
+        "tempo": 360,
+        "validatorCount": 16,
+        "withWeights": 14,
+        "avgTrust": 0.875,
+        "staleCount": 2,
+        "neverUpdatedCount": 0,
+        "weightCopyPairCount": 91,
+        "weightCopyExamples": [
+          {
+            "a": 0,
+            "b": 11,
+            "similarity": 1
+          },
+          {
+            "a": 0,
+            "b": 20,
+            "similarity": 1
+          },
+          {
+            "a": 0,
+            "b": 45,
+            "similarity": 1
+          },
+          {
+            "a": 0,
+            "b": 60,
+            "similarity": 1
+          },
+          {
+            "a": 0,
+            "b": 90,
+            "similarity": 1
+          }
+        ],
+        "topValidators": [
+          {
+            "uid": 11,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691986,
+            "staleBlocks": 39,
+            "dividends": 2465,
+            "weightTargets": 12
+          },
+          {
+            "uid": 20,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691804,
+            "staleBlocks": 221,
+            "dividends": 469,
+            "weightTargets": 12
+          },
+          {
+            "uid": 45,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691937,
+            "staleBlocks": 88,
+            "dividends": 15677,
+            "weightTargets": 12
+          },
+          {
+            "uid": 60,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9692020,
+            "staleBlocks": 5,
+            "dividends": 4028,
+            "weightTargets": 12
+          },
+          {
+            "uid": 90,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691949,
+            "staleBlocks": 76,
+            "dividends": 315,
+            "weightTargets": 12
+          }
+        ]
+      },
+      {
+        "netuid": 68,
+        "name": "NOVA",
+        "tempo": 360,
+        "validatorCount": 7,
+        "withWeights": 7,
+        "avgTrust": 0.8571,
+        "staleCount": 1,
+        "neverUpdatedCount": 0,
+        "weightCopyPairCount": 15,
+        "weightCopyExamples": [
+          {
+            "a": 3,
+            "b": 5,
+            "similarity": 1
+          },
+          {
+            "a": 3,
+            "b": 11,
+            "similarity": 1
+          },
+          {
+            "a": 3,
+            "b": 21,
+            "similarity": 1
+          },
+          {
+            "a": 3,
+            "b": 37,
+            "similarity": 1
+          },
+          {
+            "a": 3,
+            "b": 39,
+            "similarity": 1
+          }
+        ],
+        "topValidators": [
+          {
+            "uid": 3,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691709,
+            "staleBlocks": 316,
+            "dividends": 6721,
+            "weightTargets": 1
+          },
+          {
+            "uid": 5,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691843,
+            "staleBlocks": 182,
+            "dividends": 42912,
+            "weightTargets": 1
+          },
+          {
+            "uid": 11,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691923,
+            "staleBlocks": 102,
+            "dividends": 10901,
+            "weightTargets": 1
+          },
+          {
+            "uid": 21,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691808,
+            "staleBlocks": 217,
+            "dividends": 1340,
+            "weightTargets": 1
+          },
+          {
+            "uid": 37,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691757,
+            "staleBlocks": 268,
+            "dividends": 126,
+            "weightTargets": 1
+          }
+        ]
+      },
+      {
+        "netuid": 75,
+        "name": "Hippius",
+        "tempo": 360,
+        "validatorCount": 12,
+        "withWeights": 12,
+        "avgTrust": 0.9998,
+        "staleCount": 0,
+        "neverUpdatedCount": 0,
+        "weightCopyPairCount": 66,
+        "weightCopyExamples": [
+          {
+            "a": 0,
+            "b": 12,
+            "similarity": 1
+          },
+          {
+            "a": 0,
+            "b": 13,
+            "similarity": 1
+          },
+          {
+            "a": 0,
+            "b": 34,
+            "similarity": 1
+          },
+          {
+            "a": 0,
+            "b": 91,
+            "similarity": 1
+          },
+          {
+            "a": 0,
+            "b": 122,
+            "similarity": 1
+          }
+        ],
+        "topValidators": [
+          {
+            "uid": 0,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691962,
+            "staleBlocks": 63,
+            "dividends": 23771,
+            "weightTargets": 239
+          },
+          {
+            "uid": 12,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691862,
+            "staleBlocks": 163,
+            "dividends": 352,
+            "weightTargets": 135
+          },
+          {
+            "uid": 13,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691962,
+            "staleBlocks": 63,
+            "dividends": 56,
+            "weightTargets": 239
+          },
+          {
+            "uid": 34,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691945,
+            "staleBlocks": 80,
+            "dividends": 102,
+            "weightTargets": 135
+          },
+          {
+            "uid": 91,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691962,
+            "staleBlocks": 63,
+            "dividends": 6969,
+            "weightTargets": 239
+          }
+        ]
+      },
+      {
+        "netuid": 34,
+        "name": "Yugos",
+        "tempo": 360,
+        "validatorCount": 7,
+        "withWeights": 5,
+        "avgTrust": 0.7143,
+        "staleCount": 2,
+        "neverUpdatedCount": 0,
+        "weightCopyPairCount": 4,
+        "weightCopyExamples": [
+          {
+            "a": 47,
+            "b": 72,
+            "similarity": 1
+          },
+          {
+            "a": 47,
+            "b": 189,
+            "similarity": 1
+          },
+          {
+            "a": 72,
+            "b": 189,
+            "similarity": 1
+          },
+          {
+            "a": 134,
+            "b": 135,
+            "similarity": 1
+          }
+        ],
+        "topValidators": [
+          {
+            "uid": 47,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691991,
+            "staleBlocks": 34,
+            "dividends": 767,
+            "weightTargets": 2
+          },
+          {
+            "uid": 72,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691956,
+            "staleBlocks": 69,
+            "dividends": 98,
+            "weightTargets": 2
+          },
+          {
+            "uid": 134,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691984,
+            "staleBlocks": 41,
+            "dividends": 866,
+            "weightTargets": 2
+          },
+          {
+            "uid": 135,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691954,
+            "staleBlocks": 71,
+            "dividends": 59915,
+            "weightTargets": 2
+          },
+          {
+            "uid": 189,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691646,
+            "staleBlocks": 379,
+            "dividends": 3887,
+            "weightTargets": 2
+          }
+        ]
+      },
+      {
+        "netuid": 5,
+        "name": "Hone",
+        "tempo": 360,
+        "validatorCount": 11,
+        "withWeights": 11,
+        "avgTrust": 0.8886,
+        "staleCount": 1,
+        "neverUpdatedCount": 0,
+        "weightCopyPairCount": 45,
+        "weightCopyExamples": [
+          {
+            "a": 1,
+            "b": 10,
+            "similarity": 0.9955
+          },
+          {
+            "a": 1,
+            "b": 22,
+            "similarity": 0.9955
+          },
+          {
+            "a": 1,
+            "b": 58,
+            "similarity": 0.9955
+          },
+          {
+            "a": 1,
+            "b": 81,
+            "similarity": 0.9987
+          },
+          {
+            "a": 1,
+            "b": 146,
+            "similarity": 0.9969
+          }
+        ],
+        "topValidators": [
+          {
+            "uid": 22,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691986,
+            "staleBlocks": 39,
+            "dividends": 602,
+            "weightTargets": 239
+          },
+          {
+            "uid": 58,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691858,
+            "staleBlocks": 167,
+            "dividends": 1432,
+            "weightTargets": 239
+          },
+          {
+            "uid": 211,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691862,
+            "staleBlocks": 163,
+            "dividends": 48862,
+            "weightTargets": 241
+          },
+          {
+            "uid": 10,
+            "trust": 0.985626001373312,
+            "active": true,
+            "lastUpdate": 9691870,
+            "staleBlocks": 155,
+            "dividends": 6003,
+            "weightTargets": 240
+          },
+          {
+            "uid": 146,
+            "trust": 0.9715114061188678,
+            "active": true,
+            "lastUpdate": 9691795,
+            "staleBlocks": 230,
+            "dividends": 798,
+            "weightTargets": 240
+          }
+        ]
+      },
+      {
+        "netuid": 19,
+        "name": "blockmachine",
+        "tempo": 7200,
+        "validatorCount": 13,
+        "withWeights": 9,
+        "avgTrust": 0.6154,
+        "staleCount": 5,
+        "neverUpdatedCount": 0,
+        "weightCopyPairCount": 28,
+        "weightCopyExamples": [
+          {
+            "a": 20,
+            "b": 61,
+            "similarity": 0.9951
+          },
+          {
+            "a": 20,
+            "b": 67,
+            "similarity": 0.9951
+          },
+          {
+            "a": 20,
+            "b": 103,
+            "similarity": 0.9951
+          },
+          {
+            "a": 20,
+            "b": 124,
+            "similarity": 0.9951
+          },
+          {
+            "a": 20,
+            "b": 202,
+            "similarity": 0.9951
+          }
+        ],
+        "topValidators": [
+          {
+            "uid": 20,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9687328,
+            "staleBlocks": 4697,
+            "dividends": 659,
+            "weightTargets": 31
+          },
+          {
+            "uid": 61,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691841,
+            "staleBlocks": 184,
+            "dividends": 15261,
+            "weightTargets": 28
+          },
+          {
+            "uid": 67,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691964,
+            "staleBlocks": 61,
+            "dividends": 5016,
+            "weightTargets": 28
+          },
+          {
+            "uid": 103,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9687376,
+            "staleBlocks": 4649,
+            "dividends": 30481,
+            "weightTargets": 28
+          },
+          {
+            "uid": 124,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691053,
+            "staleBlocks": 972,
+            "dividends": 4970,
+            "weightTargets": 28
+          }
+        ]
+      },
+      {
+        "netuid": 28,
+        "name": "SayGM",
+        "tempo": 360,
+        "validatorCount": 12,
+        "withWeights": 10,
+        "avgTrust": 0.8333,
+        "staleCount": 2,
+        "neverUpdatedCount": 0,
+        "weightCopyPairCount": 45,
+        "weightCopyExamples": [
+          {
+            "a": 3,
+            "b": 9,
+            "similarity": 1
+          },
+          {
+            "a": 3,
+            "b": 14,
+            "similarity": 0.9877
+          },
+          {
+            "a": 3,
+            "b": 18,
+            "similarity": 1
+          },
+          {
+            "a": 3,
+            "b": 24,
+            "similarity": 0.9877
+          },
+          {
+            "a": 3,
+            "b": 165,
+            "similarity": 0.9877
+          }
+        ],
+        "topValidators": [
+          {
+            "uid": 3,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691824,
+            "staleBlocks": 201,
+            "dividends": 38525,
+            "weightTargets": 132
+          },
+          {
+            "uid": 9,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691827,
+            "staleBlocks": 198,
+            "dividends": 234,
+            "weightTargets": 132
+          },
+          {
+            "uid": 14,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691878,
+            "staleBlocks": 147,
+            "dividends": 1917,
+            "weightTargets": 132
+          },
+          {
+            "uid": 18,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691829,
+            "staleBlocks": 196,
+            "dividends": 16081,
+            "weightTargets": 132
+          },
+          {
+            "uid": 24,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691670,
+            "staleBlocks": 355,
+            "dividends": 23,
+            "weightTargets": 132
+          }
+        ]
+      },
+      {
+        "netuid": 14,
+        "name": "Cacheon",
+        "tempo": 360,
+        "validatorCount": 8,
+        "withWeights": 7,
+        "avgTrust": 0.875,
+        "staleCount": 1,
+        "neverUpdatedCount": 0,
+        "weightCopyPairCount": 21,
+        "weightCopyExamples": [
+          {
+            "a": 29,
+            "b": 48,
+            "similarity": 1
+          },
+          {
+            "a": 29,
+            "b": 50,
+            "similarity": 1
+          },
+          {
+            "a": 29,
+            "b": 70,
+            "similarity": 1
+          },
+          {
+            "a": 29,
+            "b": 75,
+            "similarity": 1
+          },
+          {
+            "a": 29,
+            "b": 117,
+            "similarity": 1
+          }
+        ],
+        "topValidators": [
+          {
+            "uid": 29,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691925,
+            "staleBlocks": 100,
+            "dividends": 51302,
+            "weightTargets": 5
+          },
+          {
+            "uid": 48,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691977,
+            "staleBlocks": 48,
+            "dividends": 85,
+            "weightTargets": 5
+          },
+          {
+            "uid": 50,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9692026,
+            "staleBlocks": 0,
+            "dividends": 4270,
+            "weightTargets": 5
+          },
+          {
+            "uid": 70,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691772,
+            "staleBlocks": 253,
+            "dividends": 134,
+            "weightTargets": 5
+          },
+          {
+            "uid": 75,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691813,
+            "staleBlocks": 212,
+            "dividends": 1363,
+            "weightTargets": 5
+          }
+        ]
+      },
+      {
+        "netuid": 62,
+        "name": "Ridges",
+        "tempo": 360,
+        "validatorCount": 28,
+        "withWeights": 13,
+        "avgTrust": 0.4643,
+        "staleCount": 15,
+        "neverUpdatedCount": 0,
+        "weightCopyPairCount": 78,
+        "weightCopyExamples": [
+          {
+            "a": 6,
+            "b": 8,
+            "similarity": 1
+          },
+          {
+            "a": 6,
+            "b": 53,
+            "similarity": 1
+          },
+          {
+            "a": 6,
+            "b": 88,
+            "similarity": 1
+          },
+          {
+            "a": 6,
+            "b": 92,
+            "similarity": 1
+          },
+          {
+            "a": 6,
+            "b": 110,
+            "similarity": 1
+          }
+        ],
+        "topValidators": [
+          {
+            "uid": 6,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691956,
+            "staleBlocks": 69,
+            "dividends": 39,
+            "weightTargets": 52
+          },
+          {
+            "uid": 8,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9692016,
+            "staleBlocks": 9,
+            "dividends": 552,
+            "weightTargets": 52
+          },
+          {
+            "uid": 53,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9692008,
+            "staleBlocks": 17,
+            "dividends": 1279,
+            "weightTargets": 52
+          },
+          {
+            "uid": 88,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691958,
+            "staleBlocks": 67,
+            "dividends": 4017,
+            "weightTargets": 52
+          },
+          {
+            "uid": 92,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9692009,
+            "staleBlocks": 16,
+            "dividends": 551,
+            "weightTargets": 52
+          }
+        ]
+      },
+      {
+        "netuid": 11,
+        "name": "TrajectoryRL",
+        "tempo": 360,
+        "validatorCount": 7,
+        "withWeights": 6,
+        "avgTrust": 0.8566,
+        "staleCount": 1,
+        "neverUpdatedCount": 0,
+        "weightCopyPairCount": 15,
+        "weightCopyExamples": [
+          {
+            "a": 48,
+            "b": 64,
+            "similarity": 0.9993
+          },
+          {
+            "a": 48,
+            "b": 74,
+            "similarity": 1
+          },
+          {
+            "a": 48,
+            "b": 96,
+            "similarity": 1
+          },
+          {
+            "a": 48,
+            "b": 189,
+            "similarity": 0.9993
+          },
+          {
+            "a": 48,
+            "b": 212,
+            "similarity": 0.9993
+          }
+        ],
+        "topValidators": [
+          {
+            "uid": 48,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691987,
+            "staleBlocks": 38,
+            "dividends": 632,
+            "weightTargets": 14
+          },
+          {
+            "uid": 64,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691982,
+            "staleBlocks": 43,
+            "dividends": 510,
+            "weightTargets": 14
+          },
+          {
+            "uid": 74,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691983,
+            "staleBlocks": 42,
+            "dividends": 55805,
+            "weightTargets": 14
+          },
+          {
+            "uid": 96,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691983,
+            "staleBlocks": 42,
+            "dividends": 4217,
+            "weightTargets": 14
+          },
+          {
+            "uid": 189,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691780,
+            "staleBlocks": 245,
+            "dividends": 710,
+            "weightTargets": 14
+          }
+        ]
+      },
+      {
+        "netuid": 93,
+        "name": "Bitcast",
+        "tempo": 360,
+        "validatorCount": 12,
+        "withWeights": 10,
+        "avgTrust": 0.7512,
+        "staleCount": 3,
+        "neverUpdatedCount": 0,
+        "weightCopyPairCount": 36,
+        "weightCopyExamples": [
+          {
+            "a": 0,
+            "b": 17,
+            "similarity": 1
+          },
+          {
+            "a": 0,
+            "b": 27,
+            "similarity": 1
+          },
+          {
+            "a": 0,
+            "b": 97,
+            "similarity": 1
+          },
+          {
+            "a": 0,
+            "b": 100,
+            "similarity": 1
+          },
+          {
+            "a": 0,
+            "b": 118,
+            "similarity": 1
+          }
+        ],
+        "topValidators": [
+          {
+            "uid": 0,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691936,
+            "staleBlocks": 89,
+            "dividends": 47191,
+            "weightTargets": 1
+          },
+          {
+            "uid": 17,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691901,
+            "staleBlocks": 124,
+            "dividends": 38,
+            "weightTargets": 1
+          },
+          {
+            "uid": 97,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691756,
+            "staleBlocks": 269,
+            "dividends": 844,
+            "weightTargets": 1
+          },
+          {
+            "uid": 100,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691897,
+            "staleBlocks": 128,
+            "dividends": 32,
+            "weightTargets": 1
+          },
+          {
+            "uid": 118,
+            "trust": 0.9999847409781033,
+            "active": true,
+            "lastUpdate": 9691901,
+            "staleBlocks": 124,
+            "dividends": 13054,
+            "weightTargets": 1
+          }
+        ]
+      }
+    ],
+    "anomalies": [
+      {
+        "netuid": 64,
+        "name": "Chutes",
+        "kind": "weight-uniformity",
+        "severity": "low",
+        "detail": "14/14 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+      },
+      {
+        "netuid": 64,
+        "name": "Chutes",
+        "kind": "validator-stale",
+        "severity": "medium",
+        "detail": "9/23 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+      },
+      {
+        "netuid": 51,
+        "name": "lium.io",
+        "kind": "weight-uniformity",
+        "severity": "low",
+        "detail": "9/9 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+      },
+      {
+        "netuid": 51,
+        "name": "lium.io",
+        "kind": "validator-stale",
+        "severity": "medium",
+        "detail": "3/12 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+      },
+      {
+        "netuid": 4,
+        "name": "Targon",
+        "kind": "weight-uniformity",
+        "severity": "low",
+        "detail": "10/10 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+      },
+      {
+        "netuid": 4,
+        "name": "Targon",
+        "kind": "validator-stale",
+        "severity": "medium",
+        "detail": "6/15 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+      },
+      {
+        "netuid": 8,
+        "name": "Vanta",
+        "kind": "validator-stale",
+        "severity": "medium",
+        "detail": "4/16 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+      },
+      {
+        "netuid": 8,
+        "name": "Vanta",
+        "kind": "low-validator-trust",
+        "severity": "low",
+        "detail": "1 validators with trust \u003c0.5 (min 0.002)"
+      },
+      {
+        "netuid": 44,
+        "name": "Score",
+        "kind": "validator-stale",
+        "severity": "high",
+        "detail": "11/13 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+      },
+      {
+        "netuid": 44,
+        "name": "Score",
+        "kind": "low-validator-trust",
+        "severity": "low",
+        "detail": "2 validators with trust \u003c0.5 (min 0.272)"
+      },
+      {
+        "netuid": 9,
+        "name": "iota",
+        "kind": "weight-uniformity",
+        "severity": "low",
+        "detail": "11/11 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+      },
+      {
+        "netuid": 9,
+        "name": "iota",
+        "kind": "validator-stale",
+        "severity": "medium",
+        "detail": "2/13 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+      },
+      {
+        "netuid": 56,
+        "name": "Gradients",
+        "kind": "weight-uniformity",
+        "severity": "low",
+        "detail": "13/13 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+      },
+      {
+        "netuid": 56,
+        "name": "Gradients",
+        "kind": "validator-stale",
+        "severity": "medium",
+        "detail": "2/15 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+      },
+      {
+        "netuid": 53,
+        "name": "engy",
+        "kind": "weight-uniformity",
+        "severity": "low",
+        "detail": "14/14 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+      },
+      {
+        "netuid": 53,
+        "name": "engy",
+        "kind": "validator-stale",
+        "severity": "medium",
+        "detail": "2/16 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+      },
+      {
+        "netuid": 68,
+        "name": "NOVA",
+        "kind": "weight-uniformity",
+        "severity": "low",
+        "detail": "6/7 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+      },
+      {
+        "netuid": 68,
+        "name": "NOVA",
+        "kind": "validator-stale",
+        "severity": "medium",
+        "detail": "1/7 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+      },
+      {
+        "netuid": 75,
+        "name": "Hippius",
+        "kind": "weight-uniformity",
+        "severity": "low",
+        "detail": "12/12 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+      },
+      {
+        "netuid": 34,
+        "name": "Yugos",
+        "kind": "validator-stale",
+        "severity": "medium",
+        "detail": "2/7 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+      },
+      {
+        "netuid": 5,
+        "name": "Hone",
+        "kind": "weight-uniformity",
+        "severity": "low",
+        "detail": "10/11 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+      },
+      {
+        "netuid": 5,
+        "name": "Hone",
+        "kind": "validator-stale",
+        "severity": "medium",
+        "detail": "1/11 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+      },
+      {
+        "netuid": 19,
+        "name": "blockmachine",
+        "kind": "weight-uniformity",
+        "severity": "low",
+        "detail": "8/9 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+      },
+      {
+        "netuid": 19,
+        "name": "blockmachine",
+        "kind": "validator-stale",
+        "severity": "medium",
+        "detail": "5/13 permitted validators stale >21600 blocks (0 never updated, tempo 7200)"
+      },
+      {
+        "netuid": 28,
+        "name": "SayGM",
+        "kind": "weight-uniformity",
+        "severity": "low",
+        "detail": "10/10 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+      },
+      {
+        "netuid": 28,
+        "name": "SayGM",
+        "kind": "validator-stale",
+        "severity": "medium",
+        "detail": "2/12 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+      },
+      {
+        "netuid": 14,
+        "name": "Cacheon",
+        "kind": "weight-uniformity",
+        "severity": "low",
+        "detail": "7/7 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+      },
+      {
+        "netuid": 14,
+        "name": "Cacheon",
+        "kind": "validator-stale",
+        "severity": "medium",
+        "detail": "1/8 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+      },
+      {
+        "netuid": 62,
+        "name": "Ridges",
+        "kind": "weight-uniformity",
+        "severity": "low",
+        "detail": "13/13 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+      },
+      {
+        "netuid": 62,
+        "name": "Ridges",
+        "kind": "validator-stale",
+        "severity": "high",
+        "detail": "15/28 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+      },
+      {
+        "netuid": 11,
+        "name": "TrajectoryRL",
+        "kind": "weight-uniformity",
+        "severity": "low",
+        "detail": "6/6 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+      },
+      {
+        "netuid": 11,
+        "name": "TrajectoryRL",
+        "kind": "validator-stale",
+        "severity": "medium",
+        "detail": "1/7 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+      },
+      {
+        "netuid": 93,
+        "name": "Bitcast",
+        "kind": "weight-uniformity",
+        "severity": "low",
+        "detail": "9/10 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+      },
+      {
+        "netuid": 93,
+        "name": "Bitcast",
+        "kind": "validator-stale",
+        "severity": "medium",
+        "detail": "3/12 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+      },
+      {
+        "netuid": 93,
+        "name": "Bitcast",
+        "kind": "low-validator-trust",
+        "severity": "low",
+        "detail": "1 validators with trust \u003c0.5 (min 0.020)"
+      }
+    ]
+  },
+  "anomalies": [
+    {
+      "netuid": 16,
+      "name": null,
+      "kind": "low-liquidity",
+      "severity": "high",
+      "detail": "only 99.1 TAO in pool — price is trivially movable"
+    },
+    {
+      "netuid": 47,
+      "name": "Optia",
+      "kind": "low-liquidity",
+      "severity": "high",
+      "detail": "only 96.2 TAO in pool — price is trivially movable"
+    },
+    {
+      "netuid": 78,
+      "name": "Sentinel",
+      "kind": "low-liquidity",
+      "severity": "high",
+      "detail": "only 96.3 TAO in pool — price is trivially movable"
+    },
+    {
+      "netuid": 28,
+      "name": "SayGM",
+      "kind": "volume-spike",
+      "severity": "medium",
+      "detail": "lifetime volume is 287.5x pool TAO"
+    },
+    {
+      "netuid": 46,
+      "name": "Instant",
+      "kind": "volume-spike",
+      "severity": "medium",
+      "detail": "lifetime volume is 241.3x pool TAO"
+    },
+    {
+      "netuid": 57,
+      "name": "Roa",
+      "kind": "thin-neuron-set",
+      "severity": "medium",
+      "detail": "10 neurons — consensus is fragile"
+    },
+    {
+      "netuid": 60,
+      "name": "Bitsec.ai",
+      "kind": "volume-spike",
+      "severity": "medium",
+      "detail": "lifetime volume is 206.3x pool TAO"
+    },
+    {
+      "netuid": 66,
+      "name": "conjectures",
+      "kind": "volume-spike",
+      "severity": "medium",
+      "detail": "lifetime volume is 286.8x pool TAO"
+    },
+    {
+      "netuid": 71,
+      "name": "Leadpoet",
+      "kind": "volume-spike",
+      "severity": "medium",
+      "detail": "lifetime volume is 431.1x pool TAO"
+    },
+    {
+      "netuid": 86,
+      "name": "OnSale",
+      "kind": "thin-neuron-set",
+      "severity": "medium",
+      "detail": "8 neurons — consensus is fragile"
+    },
+    {
+      "netuid": 100,
+      "name": "Cortex",
+      "kind": "volume-spike",
+      "severity": "medium",
+      "detail": "lifetime volume is 228.9x pool TAO"
+    },
+    {
+      "netuid": 118,
+      "name": "Ditto",
+      "kind": "volume-spike",
+      "severity": "medium",
+      "detail": "lifetime volume is 234.2x pool TAO"
+    },
+    {
+      "netuid": 127,
+      "name": "Zils",
+      "kind": "volume-spike",
+      "severity": "medium",
+      "detail": "lifetime volume is 228.3x pool TAO"
+    },
+    {
+      "netuid": 131,
+      "name": "Unidroid",
+      "kind": "thin-neuron-set",
+      "severity": "medium",
+      "detail": "9 neurons — consensus is fragile"
+    },
+    {
+      "netuid": 133,
+      "name": "signet",
+      "kind": "thin-neuron-set",
+      "severity": "medium",
+      "detail": "23 neurons — consensus is fragile"
+    },
+    {
+      "netuid": 135,
+      "name": "Layer 1",
+      "kind": "thin-neuron-set",
+      "severity": "medium",
+      "detail": "6 neurons — consensus is fragile"
+    },
+    {
+      "netuid": 16,
+      "name": null,
+      "kind": "missing-identity",
+      "severity": "low",
+      "detail": "no subnetIdentitiesV3 record on chain"
+    },
+    {
+      "netuid": 59,
+      "name": null,
+      "kind": "missing-identity",
+      "severity": "low",
+      "detail": "no subnetIdentitiesV3 record on chain"
+    },
+    {
+      "netuid": 109,
+      "name": null,
+      "kind": "missing-identity",
+      "severity": "low",
+      "detail": "no subnetIdentitiesV3 record on chain"
+    },
+    {
+      "netuid": 134,
+      "name": null,
+      "kind": "missing-identity",
+      "severity": "low",
+      "detail": "no subnetIdentitiesV3 record on chain"
+    },
+    {
+      "netuid": 136,
+      "name": null,
+      "kind": "missing-identity",
+      "severity": "low",
+      "detail": "no subnetIdentitiesV3 record on chain"
+    },
+    {
+      "netuid": 64,
+      "name": "Chutes",
+      "kind": "weight-uniformity",
+      "severity": "low",
+      "detail": "14/14 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+    },
+    {
+      "netuid": 64,
+      "name": "Chutes",
+      "kind": "validator-stale",
+      "severity": "medium",
+      "detail": "9/23 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+    },
+    {
+      "netuid": 51,
+      "name": "lium.io",
+      "kind": "weight-uniformity",
+      "severity": "low",
+      "detail": "9/9 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+    },
+    {
+      "netuid": 51,
+      "name": "lium.io",
+      "kind": "validator-stale",
+      "severity": "medium",
+      "detail": "3/12 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+    },
+    {
+      "netuid": 4,
+      "name": "Targon",
+      "kind": "weight-uniformity",
+      "severity": "low",
+      "detail": "10/10 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+    },
+    {
+      "netuid": 4,
+      "name": "Targon",
+      "kind": "validator-stale",
+      "severity": "medium",
+      "detail": "6/15 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+    },
+    {
+      "netuid": 8,
+      "name": "Vanta",
+      "kind": "validator-stale",
+      "severity": "medium",
+      "detail": "4/16 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+    },
+    {
+      "netuid": 8,
+      "name": "Vanta",
+      "kind": "low-validator-trust",
+      "severity": "low",
+      "detail": "1 validators with trust \u003c0.5 (min 0.002)"
+    },
+    {
+      "netuid": 44,
+      "name": "Score",
+      "kind": "validator-stale",
+      "severity": "high",
+      "detail": "11/13 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+    },
+    {
+      "netuid": 44,
+      "name": "Score",
+      "kind": "low-validator-trust",
+      "severity": "low",
+      "detail": "2 validators with trust \u003c0.5 (min 0.272)"
+    },
+    {
+      "netuid": 9,
+      "name": "iota",
+      "kind": "weight-uniformity",
+      "severity": "low",
+      "detail": "11/11 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+    },
+    {
+      "netuid": 9,
+      "name": "iota",
+      "kind": "validator-stale",
+      "severity": "medium",
+      "detail": "2/13 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+    },
+    {
+      "netuid": 56,
+      "name": "Gradients",
+      "kind": "weight-uniformity",
+      "severity": "low",
+      "detail": "13/13 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+    },
+    {
+      "netuid": 56,
+      "name": "Gradients",
+      "kind": "validator-stale",
+      "severity": "medium",
+      "detail": "2/15 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+    },
+    {
+      "netuid": 53,
+      "name": "engy",
+      "kind": "weight-uniformity",
+      "severity": "low",
+      "detail": "14/14 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+    },
+    {
+      "netuid": 53,
+      "name": "engy",
+      "kind": "validator-stale",
+      "severity": "medium",
+      "detail": "2/16 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+    },
+    {
+      "netuid": 68,
+      "name": "NOVA",
+      "kind": "weight-uniformity",
+      "severity": "low",
+      "detail": "6/7 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+    },
+    {
+      "netuid": 68,
+      "name": "NOVA",
+      "kind": "validator-stale",
+      "severity": "medium",
+      "detail": "1/7 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+    },
+    {
+      "netuid": 75,
+      "name": "Hippius",
+      "kind": "weight-uniformity",
+      "severity": "low",
+      "detail": "12/12 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+    },
+    {
+      "netuid": 34,
+      "name": "Yugos",
+      "kind": "validator-stale",
+      "severity": "medium",
+      "detail": "2/7 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+    },
+    {
+      "netuid": 5,
+      "name": "Hone",
+      "kind": "weight-uniformity",
+      "severity": "low",
+      "detail": "10/11 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+    },
+    {
+      "netuid": 5,
+      "name": "Hone",
+      "kind": "validator-stale",
+      "severity": "medium",
+      "detail": "1/11 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+    },
+    {
+      "netuid": 19,
+      "name": "blockmachine",
+      "kind": "weight-uniformity",
+      "severity": "low",
+      "detail": "8/9 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+    },
+    {
+      "netuid": 19,
+      "name": "blockmachine",
+      "kind": "validator-stale",
+      "severity": "medium",
+      "detail": "5/13 permitted validators stale >21600 blocks (0 never updated, tempo 7200)"
+    },
+    {
+      "netuid": 28,
+      "name": "SayGM",
+      "kind": "weight-uniformity",
+      "severity": "low",
+      "detail": "10/10 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+    },
+    {
+      "netuid": 28,
+      "name": "SayGM",
+      "kind": "validator-stale",
+      "severity": "medium",
+      "detail": "2/12 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+    },
+    {
+      "netuid": 14,
+      "name": "Cacheon",
+      "kind": "weight-uniformity",
+      "severity": "low",
+      "detail": "7/7 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+    },
+    {
+      "netuid": 14,
+      "name": "Cacheon",
+      "kind": "validator-stale",
+      "severity": "medium",
+      "detail": "1/8 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+    },
+    {
+      "netuid": 62,
+      "name": "Ridges",
+      "kind": "weight-uniformity",
+      "severity": "low",
+      "detail": "13/13 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+    },
+    {
+      "netuid": 62,
+      "name": "Ridges",
+      "kind": "validator-stale",
+      "severity": "high",
+      "detail": "15/28 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+    },
+    {
+      "netuid": 11,
+      "name": "TrajectoryRL",
+      "kind": "weight-uniformity",
+      "severity": "low",
+      "detail": "6/6 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+    },
+    {
+      "netuid": 11,
+      "name": "TrajectoryRL",
+      "kind": "validator-stale",
+      "severity": "medium",
+      "detail": "1/7 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+    },
+    {
+      "netuid": 93,
+      "name": "Bitcast",
+      "kind": "weight-uniformity",
+      "severity": "low",
+      "detail": "9/10 validators share >=0.98 weight similarity — consensus-aligned; sustained identical vectors across history would indicate copying"
+    },
+    {
+      "netuid": 93,
+      "name": "Bitcast",
+      "kind": "validator-stale",
+      "severity": "medium",
+      "detail": "3/12 permitted validators stale >1080 blocks (0 never updated, tempo 360)"
+    },
+    {
+      "netuid": 93,
+      "name": "Bitcast",
+      "kind": "low-validator-trust",
+      "severity": "low",
+      "detail": "1 validators with trust \u003c0.5 (min 0.020)"
+    },
+    {
+      "netuid": 71,
+      "name": "Leadpoet",
+      "kind": "emission-drop",
+      "severity": "high",
+      "detail": "TAO inflow emission 0.000021335 -> 0.000006978 TAO/block since block 9691859"
+    }
+  ],
+  "history": {
+    "entries": 4,
+    "appended": true,
+    "previousBlock": 9691859
+  },
+  "diffAnomalies": [
+    {
+      "netuid": 71,
+      "name": "Leadpoet",
+      "kind": "emission-drop",
+      "severity": "high",
+      "detail": "TAO inflow emission 0.000021335 -> 0.000006978 TAO/block since block 9691859"
+    }
+  ],
+  "alerts": {
+    "dryRun": true,
+    "sent": []
+  }
+};</script>
+<script>
+let data=[],sortK='taoInPool',dir=-1;
+const fmt=(n,d=0)=>n.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+async function load(){
+  const s=window.__SNAPSHOT__; data=s.subnets;
+  document.getElementById('meta').textContent=
+    `Block ${fmt(s.block)} · ${s.subnets.length} subnets · fetched ${s.fetchedAt} · source: public Finney RPC (no API key)`;
+  document.getElementById('anoms').innerHTML=s.anomalies.slice(0,15).map(a=>
+    `<li><span class="${a.severity}">[${a.severity}]</span> SN${a.netuid} ${a.name||''} — ${a.kind}: ${a.detail}</li>`).join('')||'<li>none</li>';
+  document.getElementById('vals').innerHTML=(s.validators?.subnets||[]).slice(0,10).map(v=>
+    `<li>SN${v.netuid} ${v.name||''} — ${v.validatorCount} validators, ${v.withWeights} with weights, avg trust ${v.avgTrust}, stale ${v.staleCount}, never-updated ${v.neverUpdatedCount??0}</li>`).join('')||'<li>none</li>';
+  render();
+}
+function render(){
+  const q=document.getElementById('q').value.toLowerCase();
+  const rows=data.filter(s=>!q||String(s.netuid)===q||(s.name||'').toLowerCase().includes(q))
+    .sort((a,b)=>{const va=sortK==='health'?a.health.score:a[sortK],vb=sortK==='health'?b.health.score:b[sortK];
+      return (typeof va==='string'?va.localeCompare(vb||''):va-vb)*dir;});
+  document.getElementById('rows').innerHTML=rows.map(s=>`<tr>
+    <td>${s.netuid}</td><td>${s.name||'<i>unnamed</i>'}</td>
+    <td><span class="badge ${s.health.score>=80?'good':s.health.score>=55?'mid':'bad'}" title="${s.health.reasons.join('; ')||'no deductions'}">${s.health.score}</span></td>
+    <td>${fmt(s.taoInPool)}</td><td>${fmt(s.spotPriceTao,4)}</td><td>${s.neurons}</td><td>${s.tempo}</td>
+    <td>${fmt(s.taoInEmissionPerBlock,4)}</td><td>${fmt(s.volumeTao)}</td></tr>`).join('');
+}
+document.getElementById('q').oninput=render;
+document.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;dir=sortK===k?-dir:-1;sortK=k;render();});
+document.getElementById('refresh').textContent='Static snapshot — run npm run ingest for live data';document.getElementById('refresh').onclick=()=>{};
+load();
+</script></body></html>
